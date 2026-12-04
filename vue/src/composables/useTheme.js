@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import { setTheme as applyTheme, setColorScheme as applyColorScheme } from '../UI/dist/mdui.esm.js'
+import { setTheme as applyTheme, setColorScheme as applyColorScheme } from '../UI/theme.js'
 
 /* ===================== 主题（全局单例） =====================
    顶栏那个月亮/太阳按钮和设置页的「主题 / 主题色」是同一个状态，

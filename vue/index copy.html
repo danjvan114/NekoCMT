@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neko Community</title>
+  <!-- 浏览器标签页 / 收藏夹 / 移动端「添加到主屏幕」的图标。
+       public/favicon.png 会被原样拷到 dist 根，URL 稳定为 /favicon.png -->
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="apple-touch-icon" href="/favicon.png" />
+  <script>
+    /* 主题类要在首帧之前套上，否则「深色模式 + 刷新」会先闪一下白。
+       放在 <head> 里同步执行，早于 body 解析和 Vue 挂载。
+       ⚠️ 键名和 composables/useTheme.js 的 THEME_KEY 必须一致 ——
+       这里是普通脚本，没法 import，只能重复一遍。 */
+    try {
+      var t = localStorage.getItem('kehub.theme')
+      document.documentElement.classList.add(
+        t === 'dark' || t === 'auto' ? 'mdui-theme-' + t : 'mdui-theme-light'
+      )
+    } catch (e) {
+      /* 隐私模式下 localStorage 会抛，用默认浅色 */
+      document.documentElement.classList.add('mdui-theme-light')
+    }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <!-- ><script type="module" src="/src/main.js"></script>-->
+
+  <h1>非常抱歉</h1>
+  <h2>Neko Community 目前正在更新修改中，暂时关闭全站，请您悉知</h2>
+  <p>加QQ群了解动态：1060362484</p>
+  <p>腾讯文档：https://docs.qq.com/aio/p/scioqfs41hgyf12</p>
+
+</body>
+</html>

@@ -16,16 +16,19 @@
     try {
       var t = localStorage.getItem('kehub.theme')
       document.documentElement.classList.add(
-        t === 'dark' || t === 'auto' ? 'mdui-theme-' + t : 'mdui-theme-light'
+        t === 'dark' || t === 'auto' ? 'mi-theme-' + t : 'mi-theme-light'
       )
     } catch (e) {
       /* 隐私模式下 localStorage 会抛，用默认浅色 */
-      document.documentElement.classList.add('mdui-theme-light')
+      document.documentElement.classList.add('mi-theme-light')
     }
   </script>
 </head>
 <body>
   <div id="app"></div>
   <script type="module" src="/src/main.js"></script>
+
+
+
 </body>
 </html>
