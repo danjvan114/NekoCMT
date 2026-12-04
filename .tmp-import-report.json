@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-17T06:36:45.427Z",
+  "site": "http://192.168.1.7:8897",
+  "remoteTotal": 353,
+  "unique": 353,
+  "valid": 353,
+  "skippedNoField": 0,
+  "skippedDup": 0,
+  "imported": 353,
+  "failed": 0,
+  "failures": []
+}

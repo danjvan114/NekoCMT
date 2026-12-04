@@ -1,0 +1,33 @@
+{
+  "click": "ui/Effect_Tick.ogg",
+  "keypress": "ui/KeypressStandard.ogg",
+  "input-done": "ui/KeypressReturn.ogg",
+  "delete": "ui/KeypressDelete.ogg",
+  "space": "ui/KeypressSpacebar.ogg",
+  "error": "ui/KeypressInvalid.ogg",
+  "lock": "ui/Lock.ogg",
+  "unlock": "ui/Unlock.ogg",
+  "trusted": "ui/Trusted.ogg",
+  "dock": "ui/Dock.ogg",
+  "undock": "ui/Undock.ogg",
+  "camera": "ui/camera_click.ogg",
+  "focus": "ui/camera_focus.ogg",
+  "record-start": "ui/VideoRecord.ogg",
+  "record-stop": "ui/VideoStop.ogg",
+  "charging": "ui/ChargingStarted.ogg",
+  "wireless-charging": "ui/WirelessChargingStarted.ogg",
+  "low-battery": "ui/LowBattery.ogg",
+  "in-call": "ui/InCallNotification.ogg",
+  "nfc-success": "ui/NFCSuccess.ogg",
+  "nfc-failure": "ui/NFCFailure.ogg",
+  "toast": "notifications/Doink.ogg",
+  "notify": "notifications/Drip.ogg",
+  "cricket": "notifications/Cricket.ogg",
+  "adara": "notifications/Adara.ogg",
+  "altair": "notifications/Altair.ogg",
+  "aldebaran": "notifications/Aldebaran.ogg",
+  "heaven": {
+    "src": "notifications/Heaven.ogg",
+    "volume": 0.5
+  }
+}

@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Neko Community 管理后台</title>
+<!-- 标签页图标：由 admin.js 静态服务从 admin/favicon.png 提供 -->
+<link rel="icon" type="image/png" href="/favicon.png">
+<style>
+:root {
+  --bg: #f4f5f3;
+  --card: #fff;
+  --line: #e4e6e1;
+  --text: #1b1c19;
+  --dim: #6d716a;
+  --pri: #bdfb0e;      /* 和前台同一个种子色 */
+  --pri-ink: #1b1c19;
+  --ok: #1a7f37;
+  --warn: #9a6700;
+  --danger: #c62828;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 14px; line-height: 1.6; color: var(--text);
+  background: var(--bg); -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+
+/* ---------- 顶栏 ---------- */
+header {
+  position: sticky; top: 0; z-index: 10;
+  background: #fff; border-bottom: 1px solid var(--line);
+}
+.bar {
+  max-width: 1160px; margin: 0 auto; padding: 12px 20px;
+  display: flex; align-items: center; gap: 14px;
+}
+.logo {
+  width: 30px; height: 30px; border-radius: 9px; flex: none;
+  background: var(--pri); display: grid; place-items: center;
+  font-weight: 800; font-size: 15px;
+}
+h1 { font-size: 16px; font-weight: 700; letter-spacing: .2px; }
+h1 small { font-weight: 400; color: var(--dim); font-size: 12px; margin-left: 8px; }
+.spacer { flex: 1; }
+.kpis { display: flex; gap: 18px; }
+.kpi { text-align: right; line-height: 1.25; }
+.kpi b { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.kpi span { font-size: 11px; color: var(--dim); }
+.kpi.hot b { color: var(--danger); }
+
+/* ---------- 标签页 ---------- */
+nav { background: #fff; border-bottom: 1px solid var(--line); }
+.tabs {
+  max-width: 1160px; margin: 0 auto; padding: 0 20px;
+  display: flex; gap: 4px;
+}
+.tab {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  padding: 10px 14px 12px; border-bottom: 2px solid transparent;
+  color: var(--dim); font-weight: 600;
+}
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); border-bottom-color: var(--pri); }
+.tab .n {
+  display: inline-block; min-width: 18px; margin-left: 6px; padding: 0 5px;
+  background: var(--danger); color: #fff; border-radius: 9px;
+  font-size: 11px; font-weight: 700; line-height: 18px; text-align: center;
+}
+.tab .n.zero { background: var(--line); color: var(--dim); }
+
+/* ---------- 主体 ---------- */
+main { max-width: 1160px; margin: 0 auto; padding: 20px; }
+.pane { display: none; }
+.pane.on { display: block; }
+
+.toolbar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  margin-bottom: 10px;
+}
+.seg { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.seg button {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  padding: 5px 13px; border-radius: 999px; color: var(--dim); font-weight: 600; font-size: 13px;
+}
+.seg button.on { background: var(--pri); color: var(--pri-ink); }
+input[type=text], input[type=search], select, textarea {
+  border: 1px solid var(--line); background: #fff; border-radius: 9px;
+  padding: 7px 11px; outline: none; width: 100%;
+}
+input:focus, select:focus, textarea:focus { border-color: #9aa08f; }
+.search { flex: 1; min-width: 180px; max-width: 320px; }
+.btn {
+  appearance: none; border: 1px solid var(--line); background: #fff; cursor: pointer;
+  padding: 7px 14px; border-radius: 9px; font-weight: 600; white-space: nowrap;
+}
+.btn:hover { background: #f7f8f6; }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn:disabled:hover { background: #fff; }
+.btn.pri { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+.btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+.btn.ok:hover:not(:disabled) { background: #16632b; }
+.btn.dan { background: #fff; border-color: #eec9c9; color: var(--danger); }
+.btn.dan:hover:not(:disabled) { background: #fdf3f3; }
+.btn.sm { padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+
+/* ---------- 选择条 ---------- */
+.selbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  background: #fff; border: 1px solid var(--line); border-radius: 10px;
+  padding: 7px 12px; margin-bottom: 10px; font-size: 13px;
+}
+.selbar .selcount { color: var(--dim); }
+.selbar .selcount b { color: var(--text); font-variant-numeric: tabular-nums; }
+.selbar .spacer { flex: 1; }
+.checkbox { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; user-select: none; }
+.checkbox input { width: 15px; height: 15px; accent-color: #8fbf00; cursor: pointer; }
+
+/* ---------- 作品卡片 ---------- */
+.list { display: flex; flex-direction: column; gap: 10px; }
+.wk {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 12px; display: flex; gap: 12px; align-items: flex-start;
+}
+.wk.sel { border-color: var(--pri); box-shadow: 0 0 0 1px var(--pri) inset; }
+.wk > .pickbox { flex: none; padding-top: 24px; }
+.wk > .pickbox input { width: 16px; height: 16px; accent-color: #8fbf00; cursor: pointer; display: block; }
+.cover {
+  width: 108px; height: 68px; flex: none; border-radius: 9px; object-fit: cover;
+  background: #eceee9; display: block;
+}
+.cover.ph { display: grid; place-items: center; color: var(--dim); font-size: 12px; }
+.wk-main { flex: 1; min-width: 0; }
+.wk-title { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.wk-title a { text-decoration: none; }
+.wk-title a:hover { text-decoration: underline; }
+.pill {
+  font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--dim); background: #fafbf9;
+}
+.pill.pending { background: #fff8e1; border-color: #f2e0a8; color: var(--warn); }
+.pill.ok { background: #eaf7ee; border-color: #bfe3cb; color: var(--ok); }
+.pill.rejected { background: #fdecec; border-color: #f2c4c4; color: var(--danger); }
+.pill.app { background: #eef3ff; border-color: #c6d6f5; color: #2c5cb8; }
+.wk-meta { color: var(--dim); font-size: 12.5px; margin-top: 3px; }
+.wk-meta code { background: #f2f4f0; padding: 0 5px; border-radius: 5px; font-size: 12px; }
+.wk-url {
+  margin-top: 5px; font-size: 12.5px; color: #2c5cb8;
+  display: flex; align-items: baseline; gap: 7px; min-width: 0;
+}
+/* 「下载地址 / 作品地址」小标签：审核时一眼看出这条链接是什么 */
+.wk-url-k {
+  flex: none; font-size: 11.5px; color: var(--dim);
+  background: #f2f4f0; border-radius: 5px; padding: 1px 6px;
+}
+.wk-url a {
+  color: #2c5cb8; text-decoration: none; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.wk-url a:hover { text-decoration: underline; }
+.wk-note {
+  margin-top: 6px; font-size: 12.5px; color: var(--danger);
+  background: #fdf3f3; border: 1px solid #f4dada; border-radius: 8px; padding: 5px 9px;
+}
+.wk-acts { display: flex; flex-direction: column; gap: 6px; flex: none; }
+
+/* ---------- 用户行 ---------- */
+.usr > .pickbox { padding-top: 14px; }
+.uava {
+  width: 48px; height: 48px; flex: none; border-radius: 50%; object-fit: cover;
+  background: #e6e8e2; display: block;
+}
+.uava.ph { display: grid; place-items: center; color: var(--dim); font-weight: 700; font-size: 17px; }
+.usr .wk-title b { font-size: 15px; }
+.usr .wk-title code { background: #f2f4f0; padding: 0 5px; border-radius: 5px; font-size: 12.5px; color: var(--dim); }
+.pill.sso { background: #eef3ff; border-color: #c6d6f5; color: #2c5cb8; }
+.pill.danger { background: #fdecec; border-color: #f2c4c4; color: var(--danger); }
+
+.empty {
+  background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius);
+  padding: 44px 20px; text-align: center; color: var(--dim);
+}
+.empty b { display: block; color: var(--text); margin-bottom: 4px; }
+
+/* ---------- 分页 ---------- */
+.pager {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+  margin-top: 14px; font-size: 13px; color: var(--dim);
+}
+.pager .pg-info b { color: var(--text); font-variant-numeric: tabular-nums; }
+.pager .pg-ctrl { display: flex; align-items: center; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.pager .pg-num { min-width: 34px; padding: 4px 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.pager .pg-num.on { background: var(--pri); border-color: var(--pri); color: var(--pri-ink); }
+.pager .pg-gap { padding: 0 3px; }
+.pager .pg-size { width: auto; padding: 4px 6px; font-size: 13px; margin-left: 6px; }
+
+/* ---------- 发布信息 ---------- */
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.card h2 { font-size: 14px; margin-bottom: 10px; }
+.field { margin-bottom: 12px; }
+.field > label { display: block; font-weight: 600; font-size: 13px; margin-bottom: 5px; }
+.field .hint { font-weight: 400; color: var(--dim); font-size: 12px; margin-left: 6px; }
+.row { display: flex; gap: 12px; flex-wrap: wrap; }
+.row > .field { flex: 1; min-width: 160px; }
+.radios { display: flex; gap: 16px; }
+.radios label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+.picker {
+  border: 1px solid var(--line); border-radius: 9px; max-height: 260px; overflow: auto; background: #fff;
+}
+.picker .u {
+  display: flex; align-items: center; gap: 9px; padding: 7px 11px; cursor: pointer;
+  border-bottom: 1px solid #f2f4f0;
+}
+.picker .u:last-child { border-bottom: 0; }
+.picker .u:hover { background: #f7f8f6; }
+.picker .u.on { background: #f6fde4; }
+.picker .u input { width: 15px; height: 15px; accent-color: #8fbf00; flex: none; }
+.picker .u img, .picker .u .ph {
+  width: 26px; height: 26px; border-radius: 50%; flex: none; object-fit: cover;
+  background: #e6e8e2; display: grid; place-items: center; font-size: 12px; color: var(--dim);
+}
+.picker .u .nm { flex: 1; min-width: 0; }
+.picker .u .nm b { font-weight: 600; }
+.picker .u .nm span { color: var(--dim); font-size: 12px; margin-left: 6px; }
+.preview {
+  background: #f7f8f6; border: 1px solid var(--line); border-radius: 9px;
+  padding: 11px 13px; font-size: 13px;
+}
+.preview .dim { color: var(--dim); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--pri); color: var(--pri-ink);
+  border-radius: 999px; padding: 2px 6px 2px 11px; font-size: 12.5px; font-weight: 600;
+}
+.chip button { appearance: none; border: 0; background: none; cursor: pointer; font-size: 15px; line-height: 1; padding: 0 2px; }
+
+/* ---------- 后端版本过旧的提示 ---------- */
+.stale {
+  display: none;
+  gap: 10px; align-items: flex-start;
+  background: #fdecec; border: 1px solid #f2c4c4; color: #a02020;
+  border-radius: 10px; padding: 11px 14px; margin-bottom: 14px;
+}
+.stale.on { display: flex; }
+.stale b { display: block; font-size: 14px; }
+.stale p { margin-top: 2px; font-size: 13px; opacity: .92; }
+.stale code { background: rgba(255,255,255,.75); padding: 0 5px; border-radius: 5px; font-size: 12.5px; }
+
+/* ---------- 提示条 ---------- */
+#toast {
+  position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
+  background: #1b1c19; color: #fff; padding: 9px 16px; border-radius: 999px;
+  font-size: 13px; opacity: 0; pointer-events: none; transition: .2s; z-index: 50;
+  max-width: 80vw;
+}
+#toast.on { opacity: 1; transform: translate(-50%, 0); }
+#toast.bad { background: var(--danger); }
+
+/* ---------- 弹窗 ---------- */
+dialog {
+  border: 0; border-radius: 14px; padding: 0; width: min(420px, 92vw);
+  box-shadow: 0 18px 50px rgba(0,0,0,.18); color: var(--text);
+}
+dialog::backdrop { background: rgba(0,0,0,.32); }
+dialog .dlg { padding: 18px; }
+dialog h3 { font-size: 15px; margin-bottom: 6px; }
+dialog p { color: var(--dim); font-size: 13px; margin-bottom: 12px; }
+dialog textarea { min-height: 76px; resize: vertical; }
+dialog .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">K</div>
+    <h1>Neko Community 管理后台<small id="where"></small></h1>
+    <div class="spacer"></div>
+    <div class="kpis">
+      <div class="kpi hot"><b id="k-pending">–</b><span>待审核</span></div>
+      <div class="kpi"><b id="k-works">–</b><span>作品</span></div>
+      <div class="kpi"><b id="k-users">–</b><span>用户</span></div>
+    </div>
+    <a class="btn sm" id="toSite" target="_blank" rel="noopener">去前台</a>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs">
+    <button class="tab on" data-pane="audit">作品审核<span class="n zero" id="tab-n">0</span></button>
+    <button class="tab" data-pane="manage">作品管理</button>
+    <button class="tab" data-pane="users">用户管理</button>
+    <button class="tab" data-pane="send">发布信息</button>
+    <button class="tab" data-pane="reports">举报管理<span class="n zero" id="tab-reports">0</span></button>
+  </div>
+</nav>
+
+<main>
+  <!-- 后端进程还是旧代码时才有内容：管理页是静态文件刷新就更新，接口代码要重启进程才换 -->
+  <div class="stale" id="stale">
+    <div>
+      <b>后端还是旧代码，批量操作会失败</b>
+      <p>
+        管理页面是静态文件，刷新即生效；但接口代码跑在 node 进程里。
+        请到前台服务那个窗口 <code>Ctrl+C</code> 后重新 <code>node server.js</code>，再刷新本页。
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= 1. 作品审核 ================= -->
+  <section class="pane on" id="pane-audit">
+    <div class="toolbar">
+      <div class="seg" id="audit-seg">
+        <button data-st="pending" class="on">待审核</button>
+        <button data-st="ok">已通过</button>
+        <button data-st="rejected">已驳回</button>
+        <button data-st="all">全部</button>
+      </div>
+      <input class="search" type="search" id="audit-q" placeholder="搜标题…">
+      <button class="btn" id="audit-reload">刷新</button>
+    </div>
+
+    <div class="selbar">
+      <label class="checkbox"><input type="checkbox" id="audit-all"> 全选本页</label>
+      <span class="selcount">已选 <b id="audit-n">0</b> 件</span>
+      <div class="spacer"></div>
+      <button class="btn ok sm" id="audit-bok" disabled>批量通过</button>
+      <button class="btn sm" id="audit-brej" disabled>批量驳回</button>
+      <button class="btn sm" id="audit-bclr" disabled>清除选择</button>
+    </div>
+
+    <div class="list" id="audit-list"></div>
+    <div class="pager" id="audit-pager"></div>
+  </section>
+
+  <!-- ================= 2. 作品管理 ================= -->
+  <section class="pane" id="pane-manage">
+    <div class="toolbar">
+      <input class="search" type="search" id="manage-q" placeholder="搜标题…（回车）">
+      <select id="manage-cat" style="width:auto">
+        <option value="all">全部分类</option>
+        <option value="game">游戏</option>
+        <option value="anim">动画</option>
+        <option value="story">故事</option>
+        <option value="music">音乐</option>
+        <option value="draw">绘画</option>
+        <option value="math">数学</option>
+        <option value="science">科学</option>
+        <option value="other">其他</option>
+      </select>
+      <button class="btn" id="manage-reload">刷新</button>
+    </div>
+
+    <div class="selbar">
+      <label class="checkbox"><input type="checkbox" id="manage-all"> 全选本页</label>
+      <span class="selcount">已选 <b id="manage-n">0</b> 件</span>
+      <div class="spacer"></div>
+      <button class="btn dan sm" id="manage-bdel" disabled>批量删除</button>
+      <button class="btn sm" id="manage-bclr" disabled>清除选择</button>
+    </div>
+
+    <div class="list" id="manage-list"></div>
+    <div class="pager" id="manage-pager"></div>
+  </section>
+
+  <!-- ================= 3. 用户管理 ================= -->
+  <section class="pane" id="pane-users">
+    <div class="toolbar">
+      <input class="search" type="search" id="users-q" placeholder="搜用户名 / 昵称…">
+      <button class="btn" id="users-reload">刷新</button>
+    </div>
+
+    <div class="selbar">
+      <label class="checkbox"><input type="checkbox" id="users-all"> 全选本页</label>
+      <span class="selcount">已选 <b id="users-n">0</b> 人</span>
+      <div class="spacer"></div>
+      <button class="btn dan sm" id="users-bdel" disabled>批量删除用户</button>
+      <button class="btn sm" id="users-bclr" disabled>清除选择</button>
+    </div>
+
+    <div class="list" id="users-list"></div>
+    <div class="pager" id="users-pager"></div>
+  </section>
+
+  <!-- ================= 4. 发布信息 ================= -->
+  <section class="pane" id="pane-send">
+    <div class="card">
+      <h2>收件人</h2>
+      <div class="field">
+        <div class="radios">
+          <label><input type="radio" name="to" value="all" checked> 全员发送</label>
+          <label><input type="radio" name="to" value="pick"> 指定用户</label>
+        </div>
+      </div>
+      <div id="pick-box" style="display:none">
+        <div class="field">
+          <input type="search" id="pick-q" placeholder="搜用户名 / 昵称，勾选要发给谁…">
+        </div>
+        <div class="selbar">
+          <label class="checkbox"><input type="checkbox" id="pick-all"> 全选本页</label>
+          <span class="selcount">已选 <b id="pick-n">0</b> 人</span>
+          <div class="spacer"></div>
+          <button class="btn sm" id="pick-clr" disabled>清除选择</button>
+        </div>
+        <div class="picker" id="pick-list"></div>
+        <div class="pager" id="pick-pager"></div>
+        <div class="chips" id="pick-chips"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>内容</h2>
+      <div class="row">
+        <div class="field" style="max-width:220px">
+          <label>类型</label>
+          <select id="s-type">
+            <option value="system">系统通知</option>
+            <option value="dynamic">关注动态</option>
+            <option value="mention">@提到我</option>
+            <option value="chat">聊天消息</option>
+            <option value="workroom">工作室</option>
+          </select>
+        </div>
+        <div class="field" style="max-width:240px">
+          <label>前缀<span class="hint">可空</span></label>
+          <input type="text" id="s-prefix" placeholder="例如：官方公告">
+        </div>
+        <div class="field">
+          <label>附加<span class="hint">可空，会高亮显示</span></label>
+          <input type="text" id="s-target" placeholder="例如：《精灵战争》">
+        </div>
+      </div>
+      <div class="field">
+        <label>正文</label>
+        <textarea id="s-action" rows="3" placeholder="例如：平台将于今晚 23:00 维护，预计 30 分钟。"></textarea>
+      </div>
+      <div class="field">
+        <label>预览<span class="hint">收件箱里长这样</span></label>
+        <div class="preview" id="s-preview"><span class="dim">（还没填内容）</span></div>
+      </div>
+      <button class="btn pri" id="s-send">发送</button>
+    </div>
+  <!-- ================= 5. 举报管理 ================= -->
+  <section class="pane" id="pane-reports">
+    <div class="toolbar">
+      <div class="seg" id="reports-seg">
+        <button data-st="open" class="on">未处理</button>
+        <button data-st="read">已处理</button>
+        <button data-st="all">全部</button>
+      </div>
+      <input class="search" type="search" id="reports-q" placeholder="搜作品标题…">
+      <button class="btn" id="reports-reload">刷新</button>
+    </div>
+
+    <div class="selbar">
+      <label class="checkbox"><input type="checkbox" id="reports-all"> 全选本页</label>
+      <span class="selcount">已选 <b id="reports-n">0</b> 条</span>
+      <div class="spacer"></div>
+      <button class="btn sm" id="reports-bread" disabled>批量已读</button>
+      <button class="btn sm" id="reports-bclr" disabled>清除选择</button>
+    </div>
+
+    <div class="list" id="reports-list"></div>
+    <div class="pager" id="reports-pager"></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<dialog id="dlg">
+  <div class="dlg">
+    <h3 id="dlg-title">确认</h3>
+    <p id="dlg-desc"></p>
+    <textarea id="dlg-input" placeholder="驳回理由（可空）" style="display:none"></textarea>
+    <div class="foot">
+      <button class="btn" id="dlg-cancel">取消</button>
+      <button class="btn pri" id="dlg-ok">确定</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+/* =========================================================
+   管理后台前端。零依赖，直接 fetch 同源的 /api/*。
+
+   列表都支持「分页 + 多选」：
+   - 每页条数可选 20 / 50 / 100，切页会重新拉数据；
+   - 勾选状态按 wid 存进 Set，**翻页后仍然保留**，
+     所以可以先在第 1 页勾几件、翻到第 2 页再勾几件，最后一起批量处理；
+   - 「全选本页」只勾当前这一页（符合直觉），已选总数在左边显示。
+   ========================================================= */
+
+const $ = (s, r = document) => r.querySelector(s)
+const $$ = (s, r = document) => [...r.querySelectorAll(s)]
+
+const esc = (s) =>
+  String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+const CAT = {
+  game: '游戏', anim: '动画', story: '故事', music: '音乐',
+  draw: '绘画', math: '数学', science: '科学', other: '其他'
+}
+const STATUS_TEXT = { pending: '待审核', ok: '已通过', rejected: '已驳回' }
+const SIZES = [20, 50, 100]
+
+function fromNow(t) {
+  const s = Math.max(0, (Date.now() - t) / 1000)
+  if (s < 60) return '刚刚'
+  if (s < 3600) return Math.floor(s / 60) + ' 分钟前'
+  if (s < 86400) return Math.floor(s / 3600) + ' 小时前'
+  if (s < 86400 * 30) return Math.floor(s / 86400) + ' 天前'
+  return new Date(t).toLocaleDateString('zh-CN')
+}
+
+let toastTimer
+function toast(msg, bad) {
+  const el = $('#toast')
+  el.textContent = msg
+  el.className = 'on' + (bad ? ' bad' : '')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => (el.className = ''), 2600)
+}
+
+/** 报错时如果后端版本对不上，把「去重启」这句话一起说清楚 */
+function oops(e) {
+  toast(stale ? `${e.message}（后端还是旧代码，请重启 server.js）` : e.message, true)
+}
+
+async function req(path, body) {
+  const res = await fetch('/api/' + path, {
+    method: body === undefined ? 'GET' : 'POST',
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body)
+  })
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) throw new Error(data.err || `请求失败（${res.status}）`)
+  return data
+}
+
+/* ---------- 弹窗（确认 / 输入理由） ---------- */
+function ask({ title, desc, input, placeholder, okText = '确定', danger }) {
+  return new Promise((resolve) => {
+    const dlg = $('#dlg')
+    const inp = $('#dlg-input')
+    const okBtn = $('#dlg-ok')
+    $('#dlg-title').textContent = title
+    $('#dlg-desc').textContent = desc || ''
+    inp.style.display = input ? '' : 'none'
+    inp.value = ''
+    inp.placeholder = placeholder || ''
+    okBtn.textContent = okText
+    okBtn.className = 'btn ' + (danger ? 'dan' : 'pri')
+    okBtn.style.background = danger ? 'var(--danger)' : ''
+    okBtn.style.color = danger ? '#fff' : ''
+    okBtn.style.borderColor = danger ? 'var(--danger)' : ''
+
+    const done = (v) => {
+      dlg.close()
+      okBtn.onclick = null
+      dlg.oncancel = null
+      resolve(v)
+    }
+    okBtn.onclick = () => done(input ? inp.value.trim() : true)
+    $('#dlg-cancel').onclick = () => done(null)
+    dlg.oncancel = () => resolve(null)
+    dlg.showModal()
+    if (input) setTimeout(() => inp.focus(), 30)
+  })
+}
+
+/* =========================================================
+   分页控件
+   ========================================================= */
+/** 页码序列，页数多的时候用 … 省略 */
+function pageNums(cur, pages) {
+  const out = []
+  const range = (a, b) => { for (let i = a; i <= b; i++) out.push(i) }
+  if (pages <= 7) range(1, pages)
+  else if (cur <= 4) { range(1, 5); out.push('…'); out.push(pages) }
+  else if (cur >= pages - 3) { out.push(1); out.push('…'); range(pages - 4, pages) }
+  else { out.push(1); out.push('…'); range(cur - 1, cur + 1); out.push('…'); out.push(pages) }
+  return out
+}
+
+function pagerHtml(st, unit) {
+  const pages = Math.max(1, st.pages)
+  return `
+    <span class="pg-info">共 <b>${st.total}</b> ${unit} · 第 ${st.page}/${pages} 页</span>
+    <div class="pg-ctrl">
+      <button class="btn sm" data-pg="prev" ${st.page <= 1 ? 'disabled' : ''}>上一页</button>
+      ${pageNums(st.page, pages)
+        .map((n) =>
+          n === '…'
+            ? `<span class="pg-gap">…</span>`
+            : `<button class="btn sm pg-num${n === st.page ? ' on' : ''}" data-pg="${n}">${n}</button>`
+        )
+        .join('')}
+      <button class="btn sm" data-pg="next" ${st.page >= pages ? 'disabled' : ''}>下一页</button>
+      <select class="pg-size">
+        ${SIZES.map((s) => `<option value="${s}" ${s === st.size ? 'selected' : ''}>${s}/页</option>`).join('')}
+      </select>
+    </div>`
+}
+
+/** 给一个分页容器接上事件：翻页 / 跳页 / 改每页条数，都回到 reload() */
+function bindPager(el, st, reload) {
+  el.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-pg]')
+    if (!b || b.disabled) return
+    const v = b.dataset.pg
+    if (v === 'prev') st.page = Math.max(1, st.page - 1)
+    else if (v === 'next') st.page = Math.min(st.pages, st.page + 1)
+    else st.page = Number(v) || 1
+    reload()
+  })
+  el.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('pg-size')) return
+    st.size = Number(e.target.value) || 20
+    st.page = 1
+    reload()
+  })
+}
+
+/* =========================================================
+   概览
+   ========================================================= */
+/** 管理接口版本。和后端 api/admin.js 里 stats.rev 对不上 = 进程还是旧代码 */
+const REV = 4
+let sitePort = 8897
+let stale = false
+
+async function loadStats() {
+  const s = await req('stats')
+  sitePort = s.sitePort || 8897
+  stale = s.rev !== REV
+  $('#stale').classList.toggle('on', stale)
+  $('#k-pending').textContent = s.pending
+  $('#k-works').textContent = s.works
+  $('#k-users').textContent = s.users
+  const rn = $('#tab-reports')
+  rn.textContent = s.reports
+  rn.className = 'n' + (s.reports ? '' : ' zero')
+  const n = $('#tab-n')
+  n.textContent = s.pending
+  n.className = 'n' + (s.pending ? '' : ' zero')
+  $('#toSite').href = `${location.protocol}//${location.hostname}:${sitePort}/`
+  $('#where').textContent = `localhost:${location.port}`
+}
+
+/* =========================================================
+   标签页
+   ========================================================= */
+$$('.tab').forEach((b) =>
+  b.addEventListener('click', () => {
+    $$('.tab').forEach((x) => x.classList.toggle('on', x === b))
+    $$('.pane').forEach((p) => p.classList.toggle('on', p.id === 'pane-' + b.dataset.pane))
+    if (b.dataset.pane === 'manage' && !manage.loaded) loadManage()
+    if (b.dataset.pane === 'users' && !usersTab.loaded) loadUsers()
+    if (b.dataset.pane === 'send' && !pick.loaded) loadPick()
+    if (b.dataset.pane === 'reports' && !reportsTab.loaded) loadReports()
+  })
+)
+
+/* =========================================================
+   1. 作品审核
+   ========================================================= */
+const audit = { status: 'pending', q: '', page: 1, size: 20, pages: 1, total: 0, sel: new Set(), loaded: false }
+
+function workCard(w, acts) {
+  const cover = w.image
+    ? `<img class="cover" src="${esc(w.image)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'cover ph',textContent:'无封面'}))">`
+    : `<div class="cover ph">无封面</div>`
+
+  const st = w.status || 'ok'
+  return `<article class="wk${w.checked ? ' sel' : ''}" data-wid="${esc(w.wid)}">
+    <label class="pickbox" title="选中这件作品">
+      <input type="checkbox" data-pick="${esc(w.wid)}" ${w.checked ? 'checked' : ''}>
+    </label>
+    ${cover}
+    <div class="wk-main">
+      <div class="wk-title">
+        <a href="${location.protocol}//${location.hostname}:${sitePort}/work/${esc(w.wid)}" target="_blank" rel="noopener">${esc(w.title)}</a>
+        <span class="pill ${st}">${STATUS_TEXT[st] || st}</span>
+        <span class="pill ${w.kind === 'app' ? 'app' : ''}">${w.kind === 'app' ? '程序' : '网页'}</span>
+        <span class="pill">${CAT[w.cat] || w.cat}</span>
+      </div>
+      <div class="wk-meta">
+        作者 <b>${esc(w.sender || '（无昵称）')}</b>
+        <code>@${esc(w.uname || '?')}</code>
+        uid ${w.uid} · ${fromNow(w.publishedAt)} · 浏览 ${w.views} · 赞 ${w.likes} · 藏 ${w.favs} · 评 ${w.comments}
+        · <code>${esc(w.wid)}</code>
+      </div>
+      ${
+        w.url
+          ? `<div class="wk-url"><span class="wk-url-k">${w.kind === 'app' ? '下载地址' : '作品地址'}</span>
+               <a href="${esc(w.url)}" target="_blank" rel="noopener" title="${esc(w.url)}">${esc(w.url)}</a>
+             </div>`
+          : `<div class="wk-meta">（没有填${w.kind === 'app' ? '下载地址' : '作品地址'}）</div>`
+      }
+      ${w.note ? `<div class="wk-note">驳回理由：${esc(w.note)}</div>` : ''}
+    </div>
+    <div class="wk-acts">${acts}</div>
+  </article>`
+}
+
+/** 同步选择条：已选数量、按钮可用性、「全选本页」的勾选态 */
+function syncSel(st, ids, boxSel, nSel, btns) {
+  const n = st.sel.size
+  $(nSel).textContent = n
+  for (const b of btns) $(b).disabled = n === 0
+  const all = ids.length > 0 && ids.every((id) => st.sel.has(id))
+  const el = $(boxSel)
+  el.checked = all
+  el.indeterminate = !all && ids.some((id) => st.sel.has(id))
+}
+
+/** 列表里的勾选：事件委托，翻页后依然有效 */
+function bindPick(listEl, st, idsOf, onChange) {
+  listEl.addEventListener('change', (e) => {
+    const i = e.target.closest('input[data-pick]')
+    if (!i) return
+    const wid = i.dataset.pick
+    if (i.checked) st.sel.add(wid)
+    else st.sel.delete(wid)
+    i.closest('.wk')?.classList.toggle('sel', i.checked)
+    onChange(idsOf())
+  })
+}
+
+async function loadAudit() {
+  audit.loaded = true
+  const box = $('#audit-list')
+  box.innerHTML = `<div class="empty">正在加载…</div>`
+  try {
+    const r = await req(
+      `works?status=${encodeURIComponent(audit.status)}&q=${encodeURIComponent(audit.q)}&page=${audit.page}&size=${audit.size}`
+    )
+    audit.total = r.total
+    audit.pages = r.pages
+
+    $('#k-pending').textContent = r.counts.pending
+    const n = $('#tab-n')
+    n.textContent = r.counts.pending
+    n.className = 'n' + (r.counts.pending ? '' : ' zero')
+
+    if (!r.list.length) {
+      box.innerHTML = `<div class="empty"><b>这里没有作品</b>换个状态或关键词看看</div>`
+    } else {
+      box.innerHTML = r.list
+        .map((w) => {
+          const acts = []
+          if (w.status !== 'ok') acts.push(`<button class="btn ok sm" data-act="ok" data-wid="${w.wid}">通过</button>`)
+          if (w.status !== 'rejected') acts.push(`<button class="btn sm" data-act="rejected" data-wid="${w.wid}">驳回</button>`)
+          if (w.status !== 'pending') acts.push(`<button class="btn sm" data-act="pending" data-wid="${w.wid}">退回待审</button>`)
+          return workCard({ ...w, checked: audit.sel.has(w.wid) }, acts.join(''))
+        })
+        .join('')
+    }
+
+    $('#audit-pager').innerHTML = pagerHtml(audit, '件')
+    syncSel(audit, r.list.map((w) => w.wid), '#audit-all', '#audit-n', ['#audit-bok', '#audit-brej', '#audit-bclr'])
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><b>加载失败</b>${esc(e.message)}</div>`
+    $('#audit-pager').innerHTML = ''
+  }
+}
+
+const auditIds = () => $$('#audit-list input[data-pick]').map((i) => i.dataset.pick)
+bindPick($('#audit-list'), audit, auditIds, (ids) =>
+  syncSel(audit, ids, '#audit-all', '#audit-n', ['#audit-bok', '#audit-brej', '#audit-bclr'])
+)
+
+/* 「全选本页」/「清除选择」 */
+$('#audit-all').addEventListener('change', (e) => {
+  const on = e.target.checked
+  for (const i of $$('#audit-list input[data-pick]')) {
+    i.checked = on
+    if (on) audit.sel.add(i.dataset.pick)
+    else audit.sel.delete(i.dataset.pick)
+    i.closest('.wk')?.classList.toggle('sel', on)
+  }
+  syncSel(audit, auditIds(), '#audit-all', '#audit-n', ['#audit-bok', '#audit-brej', '#audit-bclr'])
+})
+$('#audit-bclr').onclick = () => {
+  audit.sel.clear()
+  loadAudit()
+}
+
+/* 单条操作 */
+$('#audit-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-act]')
+  if (!b) return
+  const { act, wid } = b.dataset
+  let note = ''
+  if (act === 'rejected') {
+    const r = await ask({
+      title: '驳回作品',
+      desc: '理由会写进作品里，并通过收件箱发给作者（可留空）。',
+      input: true,
+      placeholder: '例如：作品地址打不开',
+      okText: '驳回',
+      danger: true
+    })
+    if (r === null) return
+    note = r
+  }
+  b.disabled = true
+  try {
+    await req('audit', { wid, status: act, note })
+    toast(act === 'ok' ? '已通过' : act === 'rejected' ? '已驳回' : '已退回待审')
+    audit.sel.delete(wid)
+    await Promise.all([loadAudit(), loadStats()])
+  } catch (err) {
+    b.disabled = false
+    oops(err)
+  }})
+
+/* 批量操作 */
+async function batchAudit(status) {
+  const wids = [...audit.sel]
+  if (!wids.length) return
+
+  let note = ''
+  const what = status === 'ok' ? '通过' : status === 'rejected' ? '驳回' : '退回待审'
+  if (status === 'rejected') {
+    const r = await ask({
+      title: `批量驳回 ${wids.length} 件作品`,
+      desc: '这个理由会写进每一件作品，并通过收件箱分别通知作者（可留空）。',
+      input: true,
+      placeholder: '例如：作品地址打不开',
+      okText: '全部驳回',
+      danger: true
+    })
+    if (r === null) return
+    note = r
+  } else {
+    const okk = await ask({ title: `批量${what}`, desc: `确定把这 ${wids.length} 件作品全部标记为「${STATUS_TEXT[status] || what}」？`, okText: `全部${what}` })
+    if (!okk) return
+  }
+
+  try {
+    const r = await req('audit', { wids, status, note })
+    toast(`已${what} ${r.updated} 件`)
+    audit.sel.clear()
+    await Promise.all([loadAudit(), loadStats()])
+  } catch (e) {
+    oops(e)
+  }
+}
+$('#audit-bok').onclick = () => batchAudit('ok')
+$('#audit-brej').onclick = () => batchAudit('rejected')
+
+$$('#audit-seg button').forEach((b) =>
+  b.addEventListener('click', () => {
+    $$('#audit-seg button').forEach((x) => x.classList.toggle('on', x === b))
+    audit.status = b.dataset.st
+    audit.page = 1
+    loadAudit()
+  })
+)
+$('#audit-reload').onclick = loadAudit
+let auditTimer
+$('#audit-q').addEventListener('input', () => {
+  clearTimeout(auditTimer)
+  auditTimer = setTimeout(() => {
+    audit.q = $('#audit-q').value.trim()
+    audit.page = 1
+    loadAudit()
+  }, 260)
+})
+
+/* =========================================================
+   2. 作品管理
+   ========================================================= */
+const manage = { q: '', cat: 'all', page: 1, size: 20, pages: 1, total: 0, sel: new Set(), loaded: false }
+
+async function loadManage() {
+  manage.loaded = true
+  const box = $('#manage-list')
+  box.innerHTML = `<div class="empty">正在加载…</div>`
+  try {
+    const r = await req(
+      `works?status=all&q=${encodeURIComponent(manage.q)}&cat=${encodeURIComponent(manage.cat)}&page=${manage.page}&size=${manage.size}`
+    )
+    manage.total = r.total
+    manage.pages = r.pages
+
+    if (!r.list.length) {
+      box.innerHTML = `<div class="empty"><b>没有匹配的作品</b></div>`
+    } else {
+      box.innerHTML = r.list
+        .map((w) =>
+          workCard(
+            { ...w, checked: manage.sel.has(w.wid) },
+            `<button class="btn dan sm" data-del="${w.wid}" data-title="${esc(w.title)}">删除</button>`
+          )
+        )
+        .join('')
+    }
+
+    $('#manage-pager').innerHTML = pagerHtml(manage, '件')
+    syncSel(manage, r.list.map((w) => w.wid), '#manage-all', '#manage-n', ['#manage-bdel', '#manage-bclr'])
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><b>加载失败</b>${esc(e.message)}</div>`
+    $('#manage-pager').innerHTML = ''
+  }
+}
+
+const manageIds = () => $$('#manage-list input[data-pick]').map((i) => i.dataset.pick)
+bindPick($('#manage-list'), manage, manageIds, (ids) =>
+  syncSel(manage, ids, '#manage-all', '#manage-n', ['#manage-bdel', '#manage-bclr'])
+)
+
+$('#manage-all').addEventListener('change', (e) => {
+  const on = e.target.checked
+  for (const i of $$('#manage-list input[data-pick]')) {
+    i.checked = on
+    if (on) manage.sel.add(i.dataset.pick)
+    else manage.sel.delete(i.dataset.pick)
+    i.closest('.wk')?.classList.toggle('sel', on)
+  }
+  syncSel(manage, manageIds(), '#manage-all', '#manage-n', ['#manage-bdel', '#manage-bclr'])
+})
+$('#manage-bclr').onclick = () => {
+  manage.sel.clear()
+  loadManage()
+}
+
+$('#manage-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-del]')
+  if (!b) return
+  const okk = await ask({
+    title: '删除作品',
+    desc: `确定删除《${b.dataset.title}》？作品、评论、点赞、收藏都会一起清掉，不能恢复。`,
+    okText: '删除',
+    danger: true
+  })
+  if (!okk) return
+  b.disabled = true
+  try {
+    await req('del', { wid: b.dataset.del })
+    toast('已删除')
+    manage.sel.delete(b.dataset.del)
+    await Promise.all([loadManage(), loadStats()])
+  } catch (err) {
+    b.disabled = false
+    oops(err)
+  }})
+
+$('#manage-bdel').onclick = async () => {
+  const wids = [...manage.sel]
+  if (!wids.length) return
+  const okk = await ask({
+    title: `批量删除 ${wids.length} 件作品`,
+    desc: '作品、评论、点赞、收藏都会一起清掉，不能恢复。确定继续？',
+    okText: `全部删除`,
+    danger: true
+  })
+  if (!okk) return
+  try {
+    const r = await req('del', { wids })
+    toast(`已删除 ${r.deleted} 件`)
+    manage.sel.clear()
+    await Promise.all([loadManage(), loadStats()])
+  } catch (e) {
+    oops(e)
+  }
+}
+
+$('#manage-reload').onclick = () => {
+  manage.page = 1
+  loadManage()
+}
+$('#manage-cat').onchange = () => {
+  manage.cat = $('#manage-cat').value
+  manage.page = 1
+  loadManage()
+}
+$('#manage-q').addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return
+  manage.q = $('#manage-q').value.trim()
+  manage.page = 1
+  loadManage()
+})
+
+/* =========================================================
+   3. 用户管理
+   ========================================================= */
+const usersTab = { q: '', page: 1, size: 20, pages: 1, total: 0, sel: new Set(), loaded: false }
+
+const uidsOnPage = () => $$('#users-list input[data-upick]').map((i) => Number(i.dataset.upick))
+const syncUsers = () =>
+  syncSel(usersTab, uidsOnPage(), '#users-all', '#users-n', ['#users-bdel', '#users-bclr'])
+
+function userCard(u) {
+  const on = usersTab.sel.has(u.uid)
+  const ava = u.avatar
+    ? `<img class="uava" src="${esc(u.avatar)}" alt="">`
+    : `<span class="uava ph">${esc((u.nick || u.name).slice(0, 1))}</span>`
+
+  return `<article class="wk usr${on ? ' sel' : ''}" data-uid="${u.uid}">
+    <label class="pickbox" title="选中这个用户">
+      <input type="checkbox" data-upick="${u.uid}" ${on ? 'checked' : ''}>
+    </label>
+    ${ava}
+    <div class="wk-main">
+      <div class="wk-title">
+        <b>${esc(u.nick)}</b>
+        <code>@${esc(u.name)}</code>
+        <span class="pill">uid ${u.uid}</span>
+        <span class="pill ${u.sso ? 'sso' : ''}">${u.sso ? '用户中心' : '本地账号'}</span>
+      </div>
+      <div class="wk-meta">
+        注册于 ${fromNow(u.joined)} · 作品 ${u.works} · 粉丝 ${u.followers} · 关注 ${u.following}
+        · 评论 ${u.cmts} · 收件箱 ${u.msgs}
+      </div>
+      ${u.mail ? `<div class="wk-meta">邮箱 ${esc(u.mail)}</div>` : ''}
+    </div>
+    <div class="wk-acts">
+      <a class="btn sm" href="${location.protocol}//${location.hostname}:${sitePort}/profile?uid=${u.uid}" target="_blank" rel="noopener">看主页</a>
+      <button class="btn dan sm" data-udel="${u.uid}" data-name="${esc(u.name)}" data-nick="${esc(u.nick)}">删除用户</button>
+    </div>
+  </article>`
+}
+
+async function loadUsers() {
+  usersTab.loaded = true
+  const box = $('#users-list')
+  box.innerHTML = `<div class="empty">正在加载…</div>`
+  try {
+    const r = await req(`users?q=${encodeURIComponent(usersTab.q)}&page=${usersTab.page}&size=${usersTab.size}`)
+    usersTab.total = r.total
+    usersTab.pages = r.pages
+
+    box.innerHTML = r.list.length
+      ? r.list.map(userCard).join('')
+      : `<div class="empty"><b>没有匹配的用户</b>换个关键词看看</div>`
+
+    $('#users-pager').innerHTML = pagerHtml(usersTab, '人')
+    syncUsers()
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><b>加载失败</b>${esc(e.message)}</div>`
+    $('#users-pager').innerHTML = ''
+  }
+}
+
+$('#users-list').addEventListener('change', (e) => {
+  const i = e.target.closest('input[data-upick]')
+  if (!i) return
+  const uid = Number(i.dataset.upick)
+  if (i.checked) usersTab.sel.add(uid)
+  else usersTab.sel.delete(uid)
+  i.closest('.wk')?.classList.toggle('sel', i.checked)
+  syncUsers()
+})
+
+$('#users-all').addEventListener('change', (e) => {
+  const on = e.target.checked
+  for (const i of $$('#users-list input[data-upick]')) {
+    i.checked = on
+    const uid = Number(i.dataset.upick)
+    if (on) usersTab.sel.add(uid)
+    else usersTab.sel.delete(uid)
+    i.closest('.wk')?.classList.toggle('sel', on)
+  }
+  syncUsers()
+})
+
+$('#users-bclr').onclick = () => {
+  usersTab.sel.clear()
+  loadUsers()
+}
+
+/* 单个删除：要手打用户名确认 —— 这一步会把人家的作品、评论、关注全抹掉，不可恢复 */
+$('#users-list').addEventListener('click', async (e) => {
+  const b = e.target.closest('button[data-udel]')
+  if (!b) return
+  const uid = Number(b.dataset.udel)
+  const { name, nick } = b.dataset
+
+  const typed = await ask({
+    title: `删除用户「${nick}」`,
+    desc: `会把 @${name} 的账号、作品、评论、点赞、收藏、关注、收件箱全部抹掉，不可恢复。请输入用户名确认。`,
+    input: true,
+    placeholder: `输入 ${name} 确认`,
+    okText: '永久删除',
+    danger: true
+  })
+  if (typed === null) return
+  if (typed !== name) return toast('用户名对不上，已取消', true)
+
+  b.disabled = true
+  try {
+    await req('user/del', { uid })
+    toast(`已抹除 @${name}`)
+    usersTab.sel.delete(uid)
+    await Promise.all([loadUsers(), loadStats()])
+  } catch (err) {
+    b.disabled = false
+    oops(err)
+  }
+})
+
+/* 批量删除 */
+$('#users-bdel').onclick = async () => {
+  const uids = [...usersTab.sel]
+  if (!uids.length) return
+  const okk = await ask({
+    title: `批量删除 ${uids.length} 个用户`,
+    desc: '这些账号的作品、评论、点赞、收藏、关注、收件箱都会一起抹掉，不可恢复。确定继续？',
+    okText: '全部删除',
+    danger: true
+  })
+  if (!okk) return
+  try {
+    const r = await req('user/del', { uids })
+    toast(`已抹除 ${r.deleted} 个用户`)
+    usersTab.sel.clear()
+    await Promise.all([loadUsers(), loadStats()])
+  } catch (e) {
+    oops(e)
+  }
+}
+
+$('#users-reload').onclick = () => {
+  usersTab.page = 1
+  loadUsers()
+}
+let usersTimer
+$('#users-q').addEventListener('input', () => {
+  clearTimeout(usersTimer)
+  usersTimer = setTimeout(() => {
+    usersTab.q = $('#users-q').value.trim()
+    usersTab.page = 1
+    loadUsers()
+  }, 260)
+})
+
+/* =========================================================
+   4. 发布信息
+   ========================================================= */
+const pick = { q: '', page: 1, size: 50, pages: 1, total: 0, sel: new Map(), loaded: false }
+
+function renderPicked() {
+  $('#pick-chips').innerHTML = [...pick.sel.entries()]
+    .map(([uid, nick]) => `<span class="chip">${esc(nick)}<button data-uid="${uid}" title="移除">×</button></span>`)
+    .join('')
+  $('#pick-n').textContent = pick.sel.size
+  $('#pick-clr').disabled = pick.sel.size === 0
+}
+
+$('#pick-chips').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-uid]')
+  if (!b) return
+  const uid = Number(b.dataset.uid)
+  pick.sel.delete(uid)
+  renderPicked()
+  for (const i of $$('#pick-list input[data-uid]')) {
+    if (Number(i.dataset.uid) === uid) {
+      i.checked = false
+      i.closest('.u')?.classList.remove('on')
+    }
+  }
+  syncSel(pick, pickIds(), '#pick-all', '#pick-n', ['#pick-clr'])
+})
+
+const pickIds = () => $$('#pick-list input[data-uid]').map((i) => Number(i.dataset.uid))
+
+async function loadPick() {
+  pick.loaded = true
+  const box = $('#pick-list')
+  try {
+    const r = await req(`users?q=${encodeURIComponent(pick.q)}&page=${pick.page}&size=${pick.size}`)
+    pick.total = r.total
+    pick.pages = r.pages
+
+    if (!r.list.length) {
+      box.innerHTML = `<div class="u"><span class="nm">没有匹配的用户</span></div>`
+    } else {
+      box.innerHTML = r.list
+        .map(
+          (u) => `<label class="u${pick.sel.has(u.uid) ? ' on' : ''}">
+            <input type="checkbox" data-uid="${u.uid}" data-nick="${esc(u.nick)}" ${pick.sel.has(u.uid) ? 'checked' : ''}>
+            ${u.avatar ? `<img src="${esc(u.avatar)}" alt="">` : `<span class="ph">${esc((u.nick || u.name).slice(0, 1))}</span>`}
+            <span class="nm"><b>${esc(u.nick)}</b><span>@${esc(u.name)} · uid ${u.uid}</span></span>
+          </label>`
+        )
+        .join('')
+    }
+
+    $('#pick-pager').innerHTML = pagerHtml(pick, '人')
+    syncSel(pick, r.list.map((u) => u.uid), '#pick-all', '#pick-n', ['#pick-clr'])
+  } catch (e) {
+    box.innerHTML = `<div class="u"><span class="nm">加载失败：${esc(e.message)}</span></div>`
+    $('#pick-pager').innerHTML = ''
+  }
+}
+
+$('#pick-list').addEventListener('change', (e) => {
+  const i = e.target.closest('input[data-uid]')
+  if (!i) return
+  const uid = Number(i.dataset.uid)
+  if (i.checked) pick.sel.set(uid, i.dataset.nick)
+  else pick.sel.delete(uid)
+  i.closest('.u')?.classList.toggle('on', i.checked)
+  renderPicked()
+  syncSel(pick, pickIds(), '#pick-all', '#pick-n', ['#pick-clr'])
+})
+
+$('#pick-all').addEventListener('change', (e) => {
+  const on = e.target.checked
+  for (const i of $$('#pick-list input[data-uid]')) {
+    i.checked = on
+    const uid = Number(i.dataset.uid)
+    if (on) pick.sel.set(uid, i.dataset.nick)
+    else pick.sel.delete(uid)
+    i.closest('.u')?.classList.toggle('on', on)
+  }
+  renderPicked()
+  syncSel(pick, pickIds(), '#pick-all', '#pick-n', ['#pick-clr'])
+})
+
+$('#pick-clr').onclick = () => {
+  pick.sel.clear()
+  renderPicked()
+  loadPick()
+}
+
+let pickTimer
+$('#pick-q').addEventListener('input', () => {
+  clearTimeout(pickTimer)
+  pickTimer = setTimeout(() => {
+    pick.q = $('#pick-q').value.trim()
+    pick.page = 1
+    loadPick()
+  }, 240)
+})
+
+$$('input[name=to]').forEach((r) =>
+  r.addEventListener('change', () => {
+    const isPick = $('input[name=to]:checked').value === 'pick'
+    $('#pick-box').style.display = isPick ? '' : 'none'
+    if (isPick && !pick.loaded) loadPick()
+  })
+)
+
+function renderPreview() {
+  const p = $('#s-prefix').value.trim()
+  const a = $('#s-action').value.trim()
+  const t = $('#s-target').value.trim()
+  if (!p && !a && !t) {
+    $('#s-preview').innerHTML = `<span class="dim">（还没填内容）</span>`
+    return
+  }
+  $('#s-preview').innerHTML =
+    (p ? esc(p) + ' ' : '') + (a ? esc(a) : '<span class="dim">（正文）</span>') + (t ? ' <b>' + esc(t) + '</b>' : '')
+}
+;['#s-prefix', '#s-action', '#s-target'].forEach((s) => $(s).addEventListener('input', renderPreview))
+
+$('#s-send').onclick = async () => {
+  const to = $('input[name=to]:checked').value
+  const action = $('#s-action').value.trim()
+  if (!action) return toast('正文不能为空', true)
+  if (to === 'pick' && !pick.sel.size) return toast('先勾选要发给谁', true)
+
+  const who = to === 'all' ? '全部用户' : `${pick.sel.size} 位用户`
+  const okk = await ask({ title: '确认发送', desc: `把这条消息投递到${who}的收件箱？`, okText: '发送' })
+  if (!okk) return
+
+  const btn = $('#s-send')
+  btn.disabled = true
+  try {
+    const r = await req('send', {
+      to,
+      uids: [...pick.sel.keys()],
+      type: $('#s-type').value,
+      prefix: $('#s-prefix').value.trim(),
+      action,
+      target: $('#s-target').value.trim()
+    })
+    toast(`已投递到 ${r.sent} 个收件箱`)
+    $('#s-action').value = ''
+    $('#s-target').value = ''
+    renderPreview()
+    loadStats()
+  } catch (e) {
+    oops(e)
+  } finally {
+    btn.disabled = false
+  }
+}
+
+/* =========================================================
+   5. 举报管理
+   ========================================================= */
+const reportsTab = { status: 'open', q: '', page: 1, size: 20, pages: 1, total: 0, sel: new Set(), loaded: false }
+
+function reportCard(r) {
+  const wstatus = r.wstatus || 'ok'
+  return `<article class="wk${reportsTab.sel.has(r.rid) ? ' sel' : ''}" data-rid="${r.rid}">
+    <label class="pickbox" title="选中这条举报">
+      <input type="checkbox" data-rpick="${r.rid}" ${reportsTab.sel.has(r.rid) ? 'checked' : ''}>
+    </label>
+    <div class="cover ph">${esc((r.wtitle || '作').slice(0, 1))}</div>
+    <div class="wk-main">
+      <div class="wk-title">
+        <a href="${location.protocol}//${location.hostname}:${sitePort}/work/${esc(r.wid)}" target="_blank" rel="noopener">${esc(r.wtitle)}</a>
+        <span class="pill ${wstatus}">${STATUS_TEXT[wstatus] || wstatus}</span>
+        <span class="pill ${r.wkind === 'app' ? 'app' : ''}">${r.wkind === 'app' ? '程序' : '网页'}</span>
+      </div>
+      <div class="wk-meta">举报人 <b>${esc(r.reporter)}</b> · ${fromNow(r.at)}</div>
+      <div class="wk-note">举报理由：${esc(r.reason)}${r.detail ? ' · ' + esc(r.detail) : ''}${r.read ? ' · 已处理' : ''}</div>
+    </div>
+    <div class="wk-acts">
+      ${
+        r.wid
+          ? `<button class="btn dan sm" data-rdelwork="${esc(r.wid)}" data-title="${esc(r.wtitle)}">删除作品</button>`
+          : '<span class="wk-meta">作品已删除</span>'
+      }
+      <button class="btn sm" data-rread="${r.rid}" ${r.read ? 'disabled' : ''}>标记已读</button>
+      <button class="btn sm" data-rdel="${r.rid}">忽略</button>
+    </div>
+  </article>`
+}
+
+const reportIds = () => $$('#reports-list input[data-rpick]').map((i) => Number(i.dataset.rpick))
+
+async function loadReports() {
+  reportsTab.loaded = true
+  const box = $('#reports-list')
+  box.innerHTML = `<div class="empty">正在加载…</div>`
+  try {
+    const r = await req(
+      `reports?status=${encodeURIComponent(reportsTab.status)}&q=${encodeURIComponent(reportsTab.q)}&page=${reportsTab.page}&size=${reportsTab.size}`
+    )
+    reportsTab.total = r.total
+    reportsTab.pages = r.pages
+
+    const n = $('#tab-reports')
+    n.textContent = r.counts.open
+    n.className = 'n' + (r.counts.open ? '' : ' zero')
+
+    if (!r.list.length) {
+      box.innerHTML = `<div class="empty"><b>没有举报</b>${
+        reportsTab.status === 'open' ? '收件箱是空的，社区很健康～' : '换个筛选条件看看'
+      }</div>`
+    } else {
+      box.innerHTML = r.list.map(reportCard).join('')
+    }
+
+    $('#reports-pager').innerHTML = pagerHtml(reportsTab, '条')
+    syncSel(reportsTab, r.list.map((x) => x.rid), '#reports-all', '#reports-n', ['#reports-bread', '#reports-bclr'])
+  } catch (e) {
+    box.innerHTML = `<div class="empty"><b>加载失败</b>${esc(e.message)}</div>`
+    $('#reports-pager').innerHTML = ''
+  }
+}
+
+$('#reports-list').addEventListener('change', (e) => {
+  const i = e.target.closest('input[data-rpick]')
+  if (!i) return
+  const rid = Number(i.dataset.rpick)
+  if (i.checked) reportsTab.sel.add(rid)
+  else reportsTab.sel.delete(rid)
+  i.closest('.wk')?.classList.toggle('sel', i.checked)
+  syncSel(reportsTab, reportIds(), '#reports-all', '#reports-n', ['#reports-bread', '#reports-bclr'])
+})
+
+$('#reports-all').addEventListener('change', (e) => {
+  const on = e.target.checked
+  for (const i of $$('#reports-list input[data-rpick]')) {
+    i.checked = on
+    const rid = Number(i.dataset.rpick)
+    if (on) reportsTab.sel.add(rid)
+    else reportsTab.sel.delete(rid)
+    i.closest('.wk')?.classList.toggle('sel', on)
+  }
+  syncSel(reportsTab, reportIds(), '#reports-all', '#reports-n', ['#reports-bread', '#reports-bclr'])
+})
+
+$('#reports-bclr').onclick = () => {
+  reportsTab.sel.clear()
+  loadReports()
+}
+
+/* 单条操作：删除作品 / 标记已读 / 忽略 */
+$('#reports-list').addEventListener('click', async (e) => {
+  const delWork = e.target.closest('button[data-rdelwork]')
+  if (delWork) {
+    const okk = await ask({
+      title: '删除作品',
+      desc: `确定删除《${delWork.dataset.title}》？作品、评论、点赞、收藏都会一起清掉，不能恢复。相关举报也会一并清除。`,
+      okText: '删除',
+      danger: true
+    })
+    if (!okk) return
+    delWork.disabled = true
+    try {
+      await req('del', { wid: delWork.dataset.rdelwork })
+      toast('已删除作品')
+      await Promise.all([loadReports(), loadStats()])
+    } catch (err) {
+      delWork.disabled = false
+      oops(err)
+    }
+    return
+  }
+  const rd = e.target.closest('button[data-rread]')
+  if (rd) {
+    try {
+      await req('report/read', { rid: Number(rd.dataset.rread) })
+      toast('已标记已读')
+      await loadReports()
+    } catch (err) {
+      oops(err)
+    }
+    return
+  }
+  const rdel = e.target.closest('button[data-rdel]')
+  if (rdel) {
+    try {
+      await req('report/del', { rid: Number(rdel.dataset.rdel) })
+      toast('已忽略该举报')
+      reportsTab.sel.delete(Number(rdel.dataset.rdel))
+      await loadReports()
+    } catch (err) {
+      oops(err)
+    }
+  }
+})
+
+/* 批量标记已读（清理举报收件箱） */
+$('#reports-bread').onclick = async () => {
+  const rids = [...reportsTab.sel]
+  if (!rids.length) return
+  const okk = await ask({
+    title: `批量标记已读 ${rids.length} 条举报`,
+    desc: '这些举报会从收件箱里清掉（标记为已处理），确定继续？',
+    okText: '标记已读'
+  })
+  if (!okk) return
+  try {
+    const r = await req('report/read', { rids })
+    toast(`已标记 ${r.updated} 条为已读`)
+    reportsTab.sel.clear()
+    await Promise.all([loadReports(), loadStats()])
+  } catch (e) {
+    oops(e)
+  }
+}
+
+$$('#reports-seg button').forEach((b) =>
+  b.addEventListener('click', () => {
+    $$('#reports-seg button').forEach((x) => x.classList.toggle('on', x === b))
+    reportsTab.status = b.dataset.st
+    reportsTab.page = 1
+    loadReports()
+  })
+)
+$('#reports-reload').onclick = loadReports
+let reportsTimer
+$('#reports-q').addEventListener('input', () => {
+  clearTimeout(reportsTimer)
+  reportsTimer = setTimeout(() => {
+    reportsTab.q = $('#reports-q').value.trim()
+    reportsTab.page = 1
+    loadReports()
+  }, 260)
+})
+
+/* =========================================================
+   启动
+   ========================================================= */
+bindPager($('#audit-pager'), audit, loadAudit)
+bindPager($('#manage-pager'), manage, loadManage)
+bindPager($('#users-pager'), usersTab, loadUsers)
+bindPager($('#pick-pager'), pick, loadPick)
+bindPager($('#reports-pager'), reportsTab, loadReports)
+
+loadStats().catch((e) => toast(e.message, true))
+loadAudit()
+renderPreview()
+</script>
+</body>
+</html>

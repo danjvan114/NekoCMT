@@ -1,0 +1,5 @@
+vue/node_modules/*
+client/*
+release/*
+dist/*
+data/*

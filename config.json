@@ -1,0 +1,17 @@
+{
+  "port": 8897,
+  "adminPort": 8899,
+  "sso": {
+    "host": "https://u.kittennexpanse.site",
+    "callback": "",
+    "fields": ["username", "uuid", "token", "nickname", "email", "avatar", "bio"],
+    "key": "e942a269a1dd152d833e4f13cd59432a5a10a86c2c0cc3a9d90f218548c8abaf",
+    "iv": "77fc6145f3a631bd9816119bf69514d6"
+  },
+  "msg": {
+    "host": "https://u.kittennexpanse.site",
+    "appid": "neko1",
+    "key": "596446476bcd0686b41b9343f3c5f8d0e1371b26101f8a1f8420125895fe93e5",
+    "mode": 0
+  }
+}
