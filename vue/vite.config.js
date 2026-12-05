@@ -22,6 +22,9 @@ export default defineConfig({
   // 开发时把接口和上传文件转给 server.js（8897），生产是同源不需要。
   // 想指向别的后端实例：VITE_API_TARGET=http://localhost:8898 npm run dev
   server: {
+    // 默认只绑 ::1，浏览器走 127.0.0.1 会「打不开」；双栈监听两个地址都能进
+    host: '::',
+    strictPort: true,
     proxy: {
       '/api': API,
       '/files': API,

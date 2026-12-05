@@ -1,14 +1,5 @@
 <template>
   <div class="page">
-    <!-- 头图 -->
-    <div class="cover">
-      <img :src="coverSrc" alt="" @error="onCoverError" />
-      <button v-if="isSelf" class="cover-btn" type="button" @click="edit">
-        <Icon name="image" class="cover-btn-ico" />
-        更换头图
-      </button>
-    </div>
-
     <!-- 资料 -->
     <div class="head">
       <span class="ava" aria-hidden="true">
@@ -45,92 +36,92 @@
 
     <!-- 页签：主页 / 作品 / 程序 / 市场（后三个按 works.kind 分开，各带独立分页） -->
     <div class="tabs-wrap">
-      <mdui-tabs
-        ref="tabsEl"
-        class="tabs"
-        variant="secondary"
-        :value="tab"
-        @change="syncTab"
-      >
-        <mdui-tab v-for="t in tabs" :key="t.key" :value="t.key" inline>
-          <Icon slot="icon" :name="t.icon" class="tab-ico" />
-          {{ t.label }}<span v-if="t.n !== undefined" class="tab-n">{{ t.n }}</span>
-        </mdui-tab>
+      <div class="tabs-row">
+        <mi-tabs class="tabs" :model-value="tab" :items="tabItems" @change="pickTab" />
 
-        <!-- 主页 -->
-        <mdui-tab-panel slot="panel" value="home">
-          <div class="pane">
-            <div class="sec-head">
-              <h2 class="sec-title">个人主页</h2>
-              <span v-if="profile && profile.introAt" class="sec-meta">
-                {{ fromNow(profile.introAt) }}更新
-              </span>
-            </div>
+        <!-- 头图没法在页面上换了（它现在是全站背景），入口挪到页签行右侧 -->
+        <mi-btn
+          v-if="isSelf"
+          variant="text"
+          shape="rounded"
+          size="sm"
+          class="cover-act"
+          @click="edit"
+        >
+          <template #icon><Icon name="image" /></template>
+          更换头图
+        </mi-btn>
+      </div>
 
-            <template v-if="profile && profile.intro">
-              <p class="sec-desc intro">{{ profile.intro }}</p>
-              <mdui-button v-if="isSelf" variant="outlined" class="cta" @click="edit">
-                <Icon slot="icon" name="pencil" />
-                编辑个人主页
-              </mdui-button>
+      <!-- 主页 -->
+      <div v-show="tab === 'home'" class="pane">
+        <div class="sec-head">
+          <h2 class="sec-title">个人主页</h2>
+          <span v-if="profile && profile.introAt" class="sec-meta">
+            {{ fromNow(profile.introAt) }}更新
+          </span>
+        </div>
+
+        <template v-if="profile && profile.intro">
+          <p class="sec-desc intro">{{ profile.intro }}</p>
+          <mi-btn v-if="isSelf" variant="outline" class="cta" @click="edit">
+            <template #icon><Icon name="pencil" /></template>
+            编辑个人主页
+          </mi-btn>
+        </template>
+
+        <div v-else class="empty-card">
+          <b>个人主页还没写</b>
+          <p>现在就写一份更完整的自我介绍，让别人更快认识你。</p>
+          <mi-btn v-if="isSelf" class="cta" @click="edit">
+            <template #icon><Icon name="pencil" /></template>
+            开始写个人主页
+          </mi-btn>
+        </div>
+      </div>
+
+      <!-- 作品 / 程序 / 市场：同一个面板结构，按 kind 各拉一份 -->
+      <div v-for="k in KINDS" v-show="tab === k.key" :key="k.key" class="pane">
+        <div class="sec-head">
+          <h2 class="sec-title">{{ k.label }}</h2>
+          <span class="sec-meta">
+            共 {{ boxes[k.key].total }} {{ k.unit }}
+            <template v-if="boxes[k.key].list.length">
+              · 已显示 {{ boxes[k.key].list.length }}
             </template>
+          </span>
+        </div>
 
-            <div v-else class="empty-card">
-              <b>个人主页还没写</b>
-              <p>现在就写一份更完整的自我介绍，让别人更快认识你。</p>
-              <mdui-button v-if="isSelf" variant="filled" class="cta" @click="edit">
-                <Icon slot="icon" name="pencil" />
-                开始写个人主页
-              </mdui-button>
-            </div>
-          </div>
-        </mdui-tab-panel>
+        <div v-if="boxes[k.key].list.length" class="grid">
+          <NkCard v-for="w in boxes[k.key].list" :key="w.wid" :wid="w.wid" />
+        </div>
 
-        <!-- 作品 / 程序 / 市场：同一个面板结构，按 kind 各拉一份 -->
-        <mdui-tab-panel v-for="k in KINDS" :key="k.key" slot="panel" :value="k.key">
-          <div class="pane">
-            <div class="sec-head">
-              <h2 class="sec-title">{{ k.label }}</h2>
-              <span class="sec-meta">
-                共 {{ boxes[k.key].total }} {{ k.unit }}
-                <template v-if="boxes[k.key].list.length">
-                  · 已显示 {{ boxes[k.key].list.length }}
-                </template>
-              </span>
-            </div>
+        <div v-else class="empty-card">
+          <b>{{ boxes[k.key].loading || !boxes[k.key].loaded ? '正在加载…' : '还没有' + k.label }}</b>
+          <p>{{ k.empty }}</p>
+          <mi-btn v-if="isSelf" class="cta" @click="publishFor(k.key)">
+            <template #icon><Icon name="upload" /></template>
+            去投稿
+          </mi-btn>
+        </div>
 
-            <div v-if="boxes[k.key].list.length" class="grid">
-              <NkCard v-for="w in boxes[k.key].list" :key="w.wid" :wid="w.wid" />
-            </div>
+        <!-- 分页：滚到底自动加载下一页（以前这里写死只取 24 条，作品多了就被截断） -->
+        <div :ref="(el) => setSentinel(k.key, el)" class="sentinel" aria-hidden="true"></div>
+        <p
+          v-if="boxes[k.key].list.length && boxes[k.key].page < boxes[k.key].pages"
+          class="tail"
+        >
+          {{ boxes[k.key].loading ? '正在加载更多…' : '继续向下滚动加载更多' }}
+        </p>
+        <p
+          v-else-if="boxes[k.key].list.length && boxes[k.key].page >= boxes[k.key].pages"
+          class="tail is-end"
+        >
+          — 已经到底了 —
+        </p>
 
-            <div v-else class="empty-card">
-              <b>{{ boxes[k.key].loading || !boxes[k.key].loaded ? '正在加载…' : '还没有' + k.label }}</b>
-              <p>{{ k.empty }}</p>
-              <mdui-button v-if="isSelf" variant="filled" class="cta" @click="publishFor(k.key)">
-                <Icon slot="icon" name="upload" />
-                去投稿
-              </mdui-button>
-            </div>
-
-            <!-- 分页：滚到底自动加载下一页（以前这里写死只取 24 条，作品多了就被截断） -->
-            <div :ref="(el) => setSentinel(k.key, el)" class="sentinel" aria-hidden="true"></div>
-            <p
-              v-if="boxes[k.key].list.length && boxes[k.key].page < boxes[k.key].pages"
-              class="tail"
-            >
-              {{ boxes[k.key].loading ? '正在加载更多…' : '继续向下滚动加载更多' }}
-            </p>
-            <p
-              v-else-if="boxes[k.key].list.length && boxes[k.key].page >= boxes[k.key].pages"
-              class="tail is-end"
-            >
-              — 已经到底了 —
-            </p>
-
-            <p v-if="boxes[k.key].err" class="err">{{ boxes[k.key].err }}</p>
-          </div>
-        </mdui-tab-panel>
-      </mdui-tabs>
+        <p v-if="boxes[k.key].err" class="err">{{ boxes[k.key].err }}</p>
+      </div>
     </div>
 
     <p v-if="err" class="err">{{ err }}</p>
@@ -138,12 +129,15 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
+import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
 import NkCard from '../components/NkCard.vue'
 import { api } from '../api'
 import { fromNow, dateLabel } from '../utils/time'
+import { useBackdrop } from '../composables/useBackdrop'
+
+const { setBackdrop, clearBackdrop } = useBackdrop()
 
 const route = useRoute()
 const router = useRouter()
@@ -186,8 +180,18 @@ const signature = computed(() => {
 })
 const joinedAt = computed(() => (profile.value ? dateLabel(profile.value.joined) : ''))
 
-/* 头图。挂了会退回渐变（见 onCoverError） */
-const coverSrc = ref('')
+/* 头图不再画在页面上，只当全站背景用 */
+const coverImage = ref('')
+
+/* 头图当背景：没有真实头图就不动背景，交给每日风景图 */
+watch(
+  coverImage,
+  (url) => {
+    if (url) setBackdrop(url, 'cover')
+    else clearBackdrop()
+  },
+  { immediate: true }
+)
 
 async function load() {
   err.value = ''
@@ -195,7 +199,7 @@ async function load() {
     const r = await api.user(uid.value || undefined)
     profile.value = r.user
     profileStats.value = r.stats
-    coverSrc.value = r.user.cover || gradient()
+    coverImage.value = r.user.cover || ''
 
     // 三个分类的总数（size=1 只为了拿 total），顺便把当前 tab 的内容拉出来
     loadCounts(r.user.uid)
@@ -299,23 +303,27 @@ function currentKind() {
 /* ===================== 页签 ===================== */
 const tabs = computed(() => [
   { key: 'home', label: '主页', icon: 'home' },
-  ...KINDS.map((k) => ({ key: k.key, label: k.label, icon: k.key === 'web' ? 'box' : k.key === 'app' ? 'app' : 'folder', n: boxes[k.key].total }))
+  ...KINDS.map((k) => ({
+    key: k.key,
+    label: k.label,
+    icon: k.key === 'web' ? 'box' : k.key === 'app' ? 'app' : 'folder',
+    count: boxes[k.key].total
+  }))
 ])
+
+/* mi-tabs 吃 items（count 有值才显示） */
+const tabItems = computed(() => tabs.value)
 
 const tab = ref('home')
 
-/* change 事件里最稳的是从组件宿主上读 value */
-const tabsEl = ref(null)
-
-function syncTab() {
-  const v = tabsEl.value?.value
-  if (typeof v !== 'string' || !v || v === tab.value) return
-  tab.value = v
+function pickTab(key) {
+  if (!key || key === tab.value) return
+  tab.value = key
   // 第一次切到这个分类才拉数据，来回切不会重复请求
-  if (v !== 'home') {
-    if (!boxes[v].loaded) loadKind(v, true)
+  if (key !== 'home') {
+    if (!boxes[key].loaded) loadKind(key, true)
     // 已经加载过的分类：面板刚从 hidden 变可见，观察器可能来不及补，主动填一次
-    else nextTick(() => autoFill(v))
+    else nextTick(() => autoFill(key))
   }
 }
 
@@ -323,28 +331,9 @@ onBeforeUnmount(() => {
   observers.forEach((o) => o.disconnect())
   observers.clear()
   sentinels.clear()
+  // 离开个人主页 → 背景回到每日风景图
+  clearBackdrop()
 })
-
-/* ---------- 头图兜底 ---------- */
-function onCoverError(e) {
-  const img = e.target
-  if (img.dataset.fallback) return
-  img.dataset.fallback = '1'
-  img.src = gradient()
-}
-
-function gradient() {
-  const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 240">` +
-    `<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="0">` +
-    `<stop offset="0" stop-color="hsl(196,64%,72%)"/>` +
-    `<stop offset="0.55" stop-color="hsl(232,58%,66%)"/>` +
-    `<stop offset="1" stop-color="hsl(284,54%,70%)"/>` +
-    `</linearGradient></defs>` +
-    `<rect width="1200" height="240" fill="url(#g)"/>` +
-    `</svg>`
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
-}
 
 /* 资料的编辑入口都在设置页（头像 / 头图 / 昵称 / 签名 / 主页正文） */
 function edit() {
@@ -358,59 +347,11 @@ function publishFor(key) {
 </script>
 
 <style scoped>
-/* 头图要顶到左右边缘，所以页面本身不加内边距，下面各段各自加 */
+/* 页面本身不加左右内边距（页签线要顶到边缘），各段各自加 */
 .page {
   display: flex;
   flex-direction: column;
-}
-
-/* ---------- 头图 ---------- */
-.cover {
-  position: relative;
-  height: 190px;
-  flex: none;
-  overflow: hidden;
-  background: rgb(var(--mdui-color-surface-container));
-}
-
-/* 图片必须脱离文档流，否则固有比例会把容器撑高 */
-.cover img {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* 压在图片上，所以用半透明黑 + 白字（刻意的，不跟主题走） */
-.cover-btn {
-  position: absolute;
-  right: 18px;
-  bottom: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 34px;
-  padding: 0 14px;
-  border: none;
-  border-radius: 9px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 13px;
-  font-family: inherit;
-  white-space: nowrap;
-  cursor: pointer;
-  backdrop-filter: blur(6px);
-  transition: background 0.15s;
-}
-
-.cover-btn:hover {
-  background: rgba(0, 0, 0, 0.7);
-}
-
-.cover-btn-ico {
-  font-size: 16px;
+  padding-top: 6px;
 }
 
 /* ---------- 资料 ---------- */
@@ -429,8 +370,8 @@ function publishFor(key) {
   place-items: center;
   border-radius: 50%;
   overflow: hidden;
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
   font-size: 22px;
   font-weight: 600;
   line-height: 1;
@@ -463,7 +404,7 @@ function publishFor(key) {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .badge {
@@ -472,8 +413,8 @@ function publishFor(key) {
   display: inline-grid;
   place-items: center;
   border-radius: 6px;
-  background: rgb(var(--mdui-color-tertiary-container));
-  color: rgb(var(--mdui-color-on-tertiary-container));
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface-variant);
   font-size: 12px;
   font-weight: 600;
 }
@@ -482,11 +423,11 @@ function publishFor(key) {
 .sign {
   margin: 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .sign {
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .joined {
@@ -495,7 +436,7 @@ function publishFor(key) {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .joined-ico {
@@ -520,33 +461,37 @@ function publishFor(key) {
 
 .stat-label {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .stat-num {
   font-size: 19px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 /* ---------- 页签 ---------- */
 .tabs-wrap {
   padding: 0 22px;
-  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
 }
 
-.tabs {
-  --mdui-comp-tabs-container-color: transparent;
+/* 页签占满整行、线也是整行；「更换头图」挨在线右端，不参与滚动 */
+.tabs-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--mi-color-outline-variant);
 }
 
-.tab-ico {
-  font-size: 17px;
+/* mi-tabs 自己的下边线让给 .tabs-row 画，不然中间会断成两截 */
+.tabs-row .tabs {
+  flex: 1;
+  min-width: 0;
+  border-bottom: 0;
 }
 
-.tab-n {
-  margin-left: 5px;
-  font-size: 12px;
-  opacity: 0.75;
+.cover-act {
+  flex: none;
 }
 
 /* ---------- 正文 ---------- */
@@ -565,20 +510,20 @@ function publishFor(key) {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sec-meta {
   margin-left: auto;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .sec-desc {
   margin: 0 0 16px;
   font-size: 13px;
   line-height: 1.6;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* 空态卡片 */
@@ -588,21 +533,21 @@ function publishFor(key) {
   align-items: center;
   gap: 8px;
   padding: 48px 24px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 14px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   text-align: center;
 }
 
 .empty-card b {
   font-size: 15px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .empty-card p {
   margin: 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .cta {
@@ -613,7 +558,8 @@ function publishFor(key) {
 /* 作品卡片网格 */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* 和首页卡片同一规格：固定 220px 列，卡片尺寸全站一致 */
+  grid-template-columns: repeat(auto-fill, 220px);
   gap: 16px;
   margin-top: 14px;
 }
@@ -627,7 +573,7 @@ function publishFor(key) {
   margin: 18px 0 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .tail.is-end {
@@ -644,6 +590,6 @@ function publishFor(key) {
   margin: 10px 0 0;
   padding: 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 </style>

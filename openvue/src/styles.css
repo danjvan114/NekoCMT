@@ -1,0 +1,339 @@
+/* 开放平台：传统企业后台样式
+   灰底 + 白面板 + 细边框 + 小字号，不做圆角胶囊、不做渐变阴影。
+   只用 flexbox 和基础选择器，Android WebView 66 这类老内核也能正常渲染。 */
+
+:root {
+  --c-bg: #f0f2f5;
+  --c-panel: #fff;
+  --c-border: #dcdfe6;
+  --c-border-l: #ebeef5;
+  --c-text: #303133;
+  --c-sub: #606266;
+  --c-dim: #909399;
+  --c-primary: #409eff;
+  --c-primary-l: #66b1ff;
+  --c-primary-d: #337ecc;
+  --c-danger: #f56c6c;
+  --c-ok: #67c23a;
+  --c-warn: #e6a23c;
+  --c-side: #304156;
+  --c-side-dark: #263445;
+  --c-side-text: #bfcbd9;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: -apple-system, 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-block;
+  height: 30px;
+  line-height: 28px;
+  padding: 0 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 3px;
+  background: #fff;
+  color: var(--c-text);
+  font-size: 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.btn:hover {
+  border-color: var(--c-primary-l);
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+.btn-primary {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  border-color: var(--c-primary-l);
+  background: var(--c-primary-l);
+  color: #fff;
+}
+
+.btn-text {
+  height: auto;
+  line-height: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--c-primary);
+}
+
+.btn-text:hover {
+  color: var(--c-primary-d);
+  text-decoration: underline;
+}
+
+.btn-danger {
+  color: var(--c-danger);
+}
+
+.btn-danger:hover {
+  border-color: #f78989;
+  color: #f78989;
+}
+
+.btn-sm {
+  height: 24px;
+  line-height: 22px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- 表单控件 ---------- */
+input,
+select,
+textarea {
+  padding: 5px 8px;
+  border: 1px solid var(--c-border);
+  border-radius: 3px;
+  background: #fff;
+  outline: none;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--c-primary);
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* ---------- 面板 ---------- */
+.panel {
+  background: var(--c-panel);
+  border: 1px solid var(--c-border-l);
+}
+
+.panel-hd {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--c-border-l);
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.panel-bd {
+  padding: 16px;
+}
+
+/* ---------- 表格 ---------- */
+.tb {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+}
+
+.tb th {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--c-border-l);
+  background: #fafafa;
+  color: var(--c-sub);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.tb td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--c-border-l);
+  vertical-align: middle;
+}
+
+.tb tbody tr:hover td {
+  background: #f5f7fa;
+}
+
+.tb .nowrap {
+  white-space: nowrap;
+}
+
+/* ---------- 状态标签 ---------- */
+.tag {
+  display: inline-block;
+  height: 20px;
+  line-height: 18px;
+  padding: 0 6px;
+  border: 1px solid var(--c-border);
+  border-radius: 2px;
+  background: #f4f4f5;
+  color: var(--c-sub);
+  font-size: 12px;
+}
+
+.tag.t-pending {
+  border-color: #f3d19e;
+  background: #fdf6ec;
+  color: #b88230;
+}
+
+.tag.t-ok {
+  border-color: #c2e7b0;
+  background: #f0f9eb;
+  color: #529b2e;
+}
+
+.tag.t-rejected {
+  border-color: #fab6b6;
+  background: #fef0f0;
+  color: #c45656;
+}
+
+.tag.t-offline {
+  border-color: #d3d4d6;
+  background: #f4f4f5;
+  color: #909399;
+}
+
+/* ---------- 工具栏 ---------- */
+.toolbar {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--c-border-l);
+  background: #fafafa;
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--c-sub);
+}
+
+.toolbar label {
+  margin-right: 12px;
+}
+
+.toolbar input,
+.toolbar select {
+  height: 26px;
+  margin-right: 6px;
+  font-size: 12px;
+}
+
+.toolbar .btn {
+  vertical-align: top;
+}
+
+/* ---------- 分页 ---------- */
+.pager {
+  padding: 10px 14px;
+  border-top: 0;
+  background: #fff;
+  text-align: right;
+  color: var(--c-sub);
+  font-size: 12px;
+}
+
+.pager .total {
+  float: left;
+  line-height: 26px;
+  color: var(--c-dim);
+}
+
+.pager a {
+  display: inline-block;
+  min-width: 26px;
+  height: 26px;
+  line-height: 24px;
+  margin-left: 4px;
+  padding: 0 6px;
+  border: 1px solid var(--c-border);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--c-sub);
+  text-align: center;
+  text-decoration: none;
+}
+
+.pager a:hover {
+  border-color: var(--c-primary);
+  color: var(--c-primary);
+  text-decoration: none;
+}
+
+.pager a.on {
+  border-color: var(--c-primary);
+  background: var(--c-primary);
+  color: #fff;
+}
+
+.pager a.dis {
+  color: #c0c4cc;
+  cursor: not-allowed;
+}
+
+.pager a.dis:hover {
+  border-color: var(--c-border);
+  color: #c0c4cc;
+}
+
+.pager select {
+  height: 26px;
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+/* ---------- 杂项 ---------- */
+.muted {
+  color: var(--c-dim);
+}
+
+.err {
+  color: var(--c-danger);
+}
+
+.empty {
+  padding: 40px 0;
+  color: var(--c-dim);
+  text-align: center;
+}

@@ -4,28 +4,22 @@
     <div class="top">
       <h1 class="page-title">搜索</h1>
 
-      <!-- 回车即搜：mdui-text-field 聚焦时按回车会提交所在表单，所以套一层 form -->
       <form class="search-wrap" @submit.prevent="applySearch">
-        <mdui-text-field
+        <mi-input
           v-model="q"
           class="search"
-          variant="outlined"
           placeholder="搜索作品、程序、市场资源或用户"
-          enterkeyhint="search"
-          clearable
+          @enter="applySearch"
         >
-          <Icon slot="end-icon" name="search" />
-        </mdui-text-field>
+          <template #suffix>
+            <Icon name="search" />
+          </template>
+        </mi-input>
       </form>
     </div>
 
     <!-- 结果分类：作品(web) / 程序(app) / 市场资源(js) / 用户 -->
-    <mdui-tabs ref="tabsEl" class="tabs" variant="secondary" :value="tab" @change="syncTab">
-      <mdui-tab v-for="t in TABS" :key="t.key" :value="t.key" inline>
-        <Icon slot="icon" :name="t.icon" class="tab-ico" />
-        {{ t.label }}<span v-if="counts[t.key]" class="tab-n">{{ counts[t.key] }}</span>
-      </mdui-tab>
-    </mdui-tabs>
+    <mi-tabs :model-value="tab" :items="tabItems" @change="pickTab" />
 
     <!-- 结果概要 -->
     <div class="result-head">
@@ -110,6 +104,9 @@ const PER_PAGE = 24
 const q = ref(String(route.query.q || ''))
 const tab = ref(TABS.some((t) => t.key === route.query.tab) ? String(route.query.tab) : 'web')
 
+/* 页签条的数据：命中数拼上去，mi-tabs 只负责画 */
+const tabItems = computed(() => TABS.map((t) => ({ ...t, count: counts.value[t.key] })))
+
 const works = ref([])
 const users = ref([])
 const total = ref(0)
@@ -133,14 +130,7 @@ const unit = computed(() => {
   return tab.value === 'app' ? '个程序' : '件作品'
 })
 
-/* change 事件里最稳的是从组件宿主上读 value（和 ProfileView 一个套路） */
-const tabsEl = ref(null)
-
-function syncTab() {
-  const v = tabsEl.value?.value
-  if (typeof v === 'string' && v && v !== tab.value) pickTab(v)
-}
-
+/* tab 直接由 Vue 控制，点一下就切 */
 function pickTab(key) {
   tab.value = key
   router.replace({ path: '/search', query: { q: kw.value || undefined, tab: key === 'web' ? undefined : key } })
@@ -305,7 +295,7 @@ onBeforeUnmount(() => {
   flex: none;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .search-wrap {
@@ -317,37 +307,17 @@ onBeforeUnmount(() => {
   width: 100%;
 }
 
-.search::part(container) {
-  height: 44px;
-  border-radius: 10px;
-}
-
-/* ---------- 页签 ---------- */
-.tabs {
-  --mdui-comp-tabs-container-color: transparent;
-  border-bottom: 1px solid rgb(var(--mdui-color-outline-variant));
-}
-
-.tab-ico {
-  font-size: 17px;
-}
-
-.tab-n {
-  margin-left: 6px;
-  font-size: 12px;
-  opacity: 0.75;
-}
-
 /* ---------- 概要 ---------- */
 .result-head {
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 网格 ---------- */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* 和首页卡片同一规格：固定 220px 列，卡片尺寸全站一致 */
+  grid-template-columns: repeat(auto-fill, 220px);
   gap: 16px;
 }
 
@@ -360,7 +330,7 @@ onBeforeUnmount(() => {
   padding: 48px 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 用户 ---------- */
@@ -375,9 +345,9 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 12px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   text-decoration: none;
   color: inherit;
   transition:
@@ -386,7 +356,7 @@ onBeforeUnmount(() => {
 }
 
 .user-card:hover {
-  border-color: rgb(var(--mdui-color-primary));
+  border-color: var(--mi-color-primary);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
@@ -398,8 +368,8 @@ onBeforeUnmount(() => {
   place-items: center;
   border-radius: 50%;
   overflow: hidden;
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
   font-size: 18px;
   font-weight: 600;
   line-height: 1;
@@ -422,7 +392,7 @@ onBeforeUnmount(() => {
 
 .user-name {
   font-size: 14px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -430,12 +400,12 @@ onBeforeUnmount(() => {
 
 .user-uid {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .user-sign {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -450,7 +420,7 @@ onBeforeUnmount(() => {
   margin: 18px 0 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .tail.is-end {

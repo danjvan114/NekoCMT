@@ -56,7 +56,59 @@ export async function readJson(req, limit) {
 }
 
 /* ===================== 鉴权 ===================== */
+/* 登录凭证只走 HttpOnly cookie：前端 JavaScript 读不到，XSS 也偷不走。
+   名字带前缀是为了以后真跟别的服务同域时不撞。 */
+export const COOKIE_NAME = 'kehub_token'
+/** 30 天。tokens 表里没有过期字段，cookie 过期只是不再发送，服务端行留着无妨 */
+const COOKIE_MAX_AGE = 30 * 24 * 3600
+
+function cookiesOf(req) {
+  const raw = req.headers.cookie || ''
+  if (!raw) return {}
+  const out = {}
+  for (const part of raw.split(';')) {
+    const i = part.indexOf('=')
+    if (i < 0) continue
+    out[part.slice(0, i).trim()] = decodeURIComponent(part.slice(i + 1).trim())
+  }
+  return out
+}
+
+function isHttps(req) {
+  return (
+    req.socket?.encrypted === true ||
+    String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() === 'https'
+  )
+}
+
+/** 发登录 cookie。secure 只在真 HTTPS 下加，否则本地 http 调试会因为 secure 被浏览器丢掉 */
+export function setTokenCookie(req, res, token) {
+  const attrs = [
+    `${COOKIE_NAME}=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    `Max-Age=${COOKIE_MAX_AGE}`
+  ]
+  if (isHttps(req)) attrs.push('Secure')
+  res.setHeader('Set-Cookie', attrs.join('; '))
+}
+
+/** 退出登录：让浏览器立刻丢掉这个 cookie */
+export function clearTokenCookie(req, res) {
+  const attrs = [`${COOKIE_NAME}=`, 'Path=/', 'HttpOnly', 'SameSite=Lax', 'Max-Age=0']
+  if (isHttps(req)) attrs.push('Secure')
+  res.setHeader('Set-Cookie', attrs.join('; '))
+}
+
+/**
+ * 从请求里取 token。
+ * 顺序：cookie（正常浏览器）→ Authorization: Bearer（脚本 / 开放接口）→ ?token=
+ * 后两种留着是为了不把已有的自动化调用打断。
+ */
 export function tokenOf(req, url) {
+  const c = cookiesOf(req)[COOKIE_NAME]
+  if (c) return c
   const h = req.headers.authorization || ''
   const m = /^Bearer\s+(.+)$/i.exec(h)
   if (m) return m[1].trim()
@@ -159,9 +211,10 @@ export function pubWork(w) {
     uid: w.uid,
     publishedAt: w.at,
     edited: !!w.edited,
-    // 审核状态：pending 待审 / ok 已通过 / rejected 已驳回。
+    // 审核状态：pending 待审 / ok 已通过 / rejected 已驳回 / offline 已下架。
     // 前台列表只出 ok，所以前端只在自己主页 / 详情页见得到非 ok 的值
-    status: w.status === 'pending' || w.status === 'rejected' ? w.status : 'ok',
+    status:
+      w.status === 'pending' || w.status === 'rejected' || w.status === 'offline' ? w.status : 'ok',
     // 驳回理由（只有作者看得到自己的）
     note: w.note || '',
     version: w.version || '',

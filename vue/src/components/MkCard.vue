@@ -77,10 +77,10 @@ const timeText = computed(() => fromNow(props.item.publishedAt))
   flex-direction: column;
   gap: 10px;
   padding: 14px 16px 12px;
-  background: rgb(var(--mdui-color-surface));
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  background: var(--mi-color-surface);
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 12px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   font-size: 13px;
   transition:
     border-color 0.15s,
@@ -88,7 +88,7 @@ const timeText = computed(() => fromNow(props.item.publishedAt))
 }
 
 .mk-card:hover {
-  border-color: rgb(var(--mdui-color-primary));
+  border-color: var(--mi-color-primary);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
 }
 
@@ -113,7 +113,7 @@ const timeText = computed(() => fromNow(props.item.publishedAt))
   gap: 6px;
   min-width: 0;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .mk-ava {
@@ -132,7 +132,7 @@ const timeText = computed(() => fromNow(props.item.publishedAt))
 }
 
 .mk-sender {
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -160,7 +160,7 @@ const timeText = computed(() => fromNow(props.item.publishedAt))
   align-items: center;
   gap: 14px;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .mk-stat {

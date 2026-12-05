@@ -43,6 +43,14 @@ export function dateLabel(ts) {
   return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
 }
 
+/** 绝对日期 + 时分：2026年10月6日 14:30 */
+export function dateTimeLabel(ts) {
+  const d = new Date(ms(ts))
+  if (Number.isNaN(d.getTime())) return ''
+  const p = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`
+}
+
 /** 字节数：1.2 MB / 340 KB */
 export function fileSize(n) {
   const b = Number(n) || 0

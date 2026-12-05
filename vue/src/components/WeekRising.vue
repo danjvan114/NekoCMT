@@ -96,12 +96,12 @@ function avatarColor(name) {
   margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sub {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 排行卡片 ---------- */
@@ -116,9 +116,9 @@ function avatarColor(name) {
   flex-direction: column;
   gap: 6px;
   padding: 8px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 10px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -126,8 +126,8 @@ function avatarColor(name) {
 }
 
 .item:hover {
-  border-color: rgb(var(--mdui-color-primary));
-  background: rgb(var(--mdui-color-surface-container));
+  border-color: var(--mi-color-primary);
+  background: var(--mi-color-surface-container);
 }
 
 /* 图片脱离文档流，否则固有比例会撑高容器、让 aspect-ratio 失效 */
@@ -137,7 +137,7 @@ function avatarColor(name) {
   aspect-ratio: 16 / 9;
   border-radius: 7px;
   overflow: hidden;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
 }
 
 .pic img {
@@ -168,14 +168,14 @@ function avatarColor(name) {
 }
 
 .rank.hot {
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
 }
 
 .name {
   font-size: 13px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -187,7 +187,7 @@ function avatarColor(name) {
   gap: 4px;
   min-width: 0;
   font-size: 11px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .avatar {
@@ -204,7 +204,7 @@ function avatarColor(name) {
 
 .avatar.has-img {
   padding: 0;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
   overflow: hidden;
 }
 

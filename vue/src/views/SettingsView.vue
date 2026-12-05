@@ -1,21 +1,22 @@
 <template>
   <div class="page">
-    <!-- 左侧：设置分类（mdui 的 list / list-item） -->
+    <!-- 左侧：设置分类 -->
     <aside class="side">
       <h2 class="side-title">设置</h2>
 
-      <mdui-list class="cats">
-        <mdui-list-item
+      <nav class="cats">
+        <button
           v-for="s in SECTIONS"
           :key="s.key"
-          rounded
-          :active="s.key === sec"
+          class="cat"
+          :class="{ on: s.key === sec }"
+          type="button"
           @click="sec = s.key"
         >
-          <Icon slot="icon" :name="s.icon" class="cat-ico" />
+          <Icon class="cat-ico" :name="s.icon" />
           {{ s.label }}
-        </mdui-list-item>
-      </mdui-list>
+        </button>
+      </nav>
     </aside>
 
     <!-- 右侧：设置项 -->
@@ -33,9 +34,11 @@
               <span>
                 修改基础信息，请打开<b>Neko 用户中心</b>以继续
               </span>
-              <mdui-button variant="text" class="notice-btn" @click="openCenter">打开</mdui-button>
+              <mi-btn class="notice-btn" variant="text" size="sm" shape="rounded" @click="openCenter">
+                打开
+              </mi-btn>
             </div>
-            <mdui-divider></mdui-divider>
+            <i class="div"></i>
           </template>
 
           <div class="row" style="display:none">
@@ -49,18 +52,14 @@
                 <img v-if="user && user.avatar" :src="user.avatar" alt="" />
                 <template v-else>{{ avatarChar }}</template>
               </span>
-              <mdui-button v-if="locked" variant="outlined" @click="openCenter">去用户中心</mdui-button>
-              <mdui-button v-else variant="outlined" @click="pickAvatar">更换头像</mdui-button>
+              <mi-btn v-if="locked" variant="outline" size="sm" @click="openCenter">去用户中心</mi-btn>
+              <mi-btn v-else variant="outline" size="sm" @click="pickAvatar">更换头像</mi-btn>
             </div>
           </div>
 
-          <mdui-linear-progress
-            v-if="upField === 'avatar'"
-            class="up-prog"
-            :value="upPct / 100"
-          ></mdui-linear-progress>
+          <mi-progress v-if="upField === 'avatar'" class="up-prog" :value="upPct" />
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row">
             <div class="rt">
@@ -68,27 +67,24 @@
               <span>个人主页顶部那张，建议 3:1 的宽图</span>
             </div>
             <div class="ctrl">
-              <mdui-button variant="outlined" @click="pickCover">
+              <mi-btn variant="outline" size="sm" @click="pickCover">
                 {{ user && user.cover ? '更换头图' : '上传头图' }}
-              </mdui-button>
-              <mdui-button
+              </mi-btn>
+              <mi-btn
                 v-if="user && user.cover"
                 variant="text"
+                size="sm"
                 class="danger"
                 @click="delCover"
               >
                 删除头图
-              </mdui-button>
+              </mi-btn>
             </div>
           </div>
 
-          <mdui-linear-progress
-            v-if="upField === 'cover'"
-            class="up-prog"
-            :value="upPct / 100"
-          ></mdui-linear-progress>
+          <mi-progress v-if="upField === 'cover'" class="up-prog" :value="upPct" />
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row" style="display:none">
             <div class="rt">
@@ -100,19 +96,17 @@
               <span v-else>其他人看到的名字</span>
             </div>
             <div class="ctrl">
-              <mdui-text-field
+              <mi-input
+                v-model="form.nick"
                 class="tf"
-                variant="outlined"
                 maxlength="24"
                 :disabled="locked"
-                :value="form.nick"
-                @input="form.nick = $event.target.value"
-              ></mdui-text-field>
+              />
             </div>
           </div>
 
           <template v-if="locked">
-            <mdui-divider></mdui-divider>
+            <i class="div"></i>
 
             <div class="row" style="display:none">
               <div class="rt">
@@ -128,7 +122,7 @@
             </div>
           </template>
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row">
             <div class="rt">
@@ -136,39 +130,34 @@
               <span>展示在个人主页名字下面</span>
             </div>
             <div class="ctrl">
-              <mdui-text-field
+              <mi-input
+                v-model="form.sign"
                 class="tf"
-                variant="outlined"
                 maxlength="80"
                 placeholder="这个人还没有填写个性签名。"
-                :value="form.sign"
-                @input="form.sign = $event.target.value"
-              ></mdui-text-field>
+              />
             </div>
           </div>
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
-          <div class="row">
+          <div class="row is-top">
             <div class="rt">
               <b>个人主页正文</b>
               <span>个人主页「主页」页签里的自我介绍</span>
             </div>
             <div class="ctrl">
-              <mdui-text-field
-                class="tf tf-area"
-                variant="outlined"
+              <textarea
+                v-model="form.intro"
+                class="ta"
                 rows="5"
                 maxlength="4000"
-                counter
                 placeholder="写点什么介绍自己…"
-                :value="form.intro"
-                @input="form.intro = $event.target.value"
-              ></mdui-text-field>
+              ></textarea>
             </div>
           </div>
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row">
             <div class="rt">
@@ -180,7 +169,7 @@
             </div>
           </div>
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row">
             <div class="rt">
@@ -188,9 +177,9 @@
               <span :class="{ err: !!saveErr }">{{ saveMsg || saveHint }}</span>
             </div>
             <div class="ctrl">
-              <mdui-button variant="filled" class="save" :disabled="saving" @click="saveProfile">
+              <mi-btn class="save" :disabled="saving" @click="saveProfile">
                 {{ saving ? '保存中…' : '保存修改' }}
-              </mdui-button>
+              </mi-btn>
             </div>
           </div>
         </div>
@@ -202,7 +191,7 @@
               <span>退出后需要重新输入账号密码</span>
             </div>
             <div class="ctrl">
-              <mdui-button variant="text" class="danger" @click="doLogout">退出登录</mdui-button>
+              <mi-btn variant="text" class="danger" @click="doLogout">退出登录</mi-btn>
             </div>
           </div>
         </div>
@@ -221,21 +210,16 @@
               <span>跟随系统会随操作系统的深浅色切换</span>
             </div>
             <div class="ctrl">
-              <mdui-segmented-button-group
-                ref="themeGroup"
+              <mi-segmented
                 class="seg"
-                selects="single"
-                :value="theme"
-                @change="onThemePick"
-              >
-                <mdui-segmented-button v-for="t in THEMES" :key="t.key" :value="t.key">
-                  {{ t.label }}
-                </mdui-segmented-button>
-              </mdui-segmented-button-group>
+                :model-value="theme"
+                :items="THEME_ITEMS"
+                @change="setTheme"
+              />
             </div>
           </div>
 
-          <mdui-divider></mdui-divider>
+          <i class="div"></i>
 
           <div class="row">
             <div class="rt">
@@ -271,140 +255,43 @@
 
         <div class="card">
           <template v-for="(t, i) in TOGGLES.appearance" :key="t.key">
-            <mdui-divider v-if="i"></mdui-divider>
+            <i v-if="i" class="div"></i>
             <div class="row">
               <div class="rt">
                 <b>{{ t.title }}</b>
                 <span>{{ t.desc }}</span>
               </div>
               <div class="ctrl">
-                <mdui-switch
-                  :checked="on[t.key]"
-                  @change="on[t.key] = $event.target.checked"
-                ></mdui-switch>
+                <label class="tgl">
+                  <input
+                    type="checkbox"
+                    :checked="on[t.key]"
+                    @change="on[t.key] = $event.target.checked"
+                  />
+                  <i class="tgl-track"><i class="tgl-dot"></i></i>
+                </label>
               </div>
             </div>
           </template>
         </div>
       </template>
 
-      <!-- ===================== 通知 ===================== -->
-      <template v-else-if="sec === 'notice'">
-        <div class="card">
-          <template v-for="(t, i) in TOGGLES.notice" :key="t.key">
-            <mdui-divider v-if="i"></mdui-divider>
-            <div class="row">
-              <div class="rt">
-                <b>{{ t.title }}</b>
-                <span>{{ t.desc }}</span>
-              </div>
-              <div class="ctrl">
-                <mdui-switch
-                  :checked="on[t.key]"
-                  @change="on[t.key] = $event.target.checked"
-                ></mdui-switch>
-              </div>
-            </div>
-          </template>
-        </div>
-      </template>
-
-      <!-- ===================== 下载 ===================== -->
-      <template v-else-if="sec === 'download'">
-        <div class="card">
-          <div class="row">
-            <div class="rt">
-              <b>下载目录</b>
-              <span>文件默认保存到这里</span>
-            </div>
-            <div class="ctrl">
-              <code class="path">{{ DOWNLOAD_DIR }}</code>
-              <mdui-button variant="outlined" @click="act('更改下载目录')">更改</mdui-button>
-            </div>
-          </div>
-
-          <mdui-divider></mdui-divider>
-
-          <div class="row">
-            <div class="rt">
-              <b>同时下载数</b>
-              <span>同时进行的下载任务上限</span>
-            </div>
-            <div class="ctrl">
-              <mdui-segmented-button-group
-                ref="concGroup"
-                class="seg"
-                selects="single"
-                :value="concurrent"
-                @change="onConcPick"
-              >
-                <mdui-segmented-button v-for="n in CONCURRENT" :key="n" :value="n">
-                  {{ n }}
-                </mdui-segmented-button>
-              </mdui-segmented-button-group>
-            </div>
-          </div>
-        </div>
-
-        <div class="card">
-          <template v-for="(t, i) in TOGGLES.download" :key="t.key">
-            <mdui-divider v-if="i"></mdui-divider>
-            <div class="row">
-              <div class="rt">
-                <b>{{ t.title }}</b>
-                <span>{{ t.desc }}</span>
-              </div>
-              <div class="ctrl">
-                <mdui-switch
-                  :checked="on[t.key]"
-                  @change="on[t.key] = $event.target.checked"
-                ></mdui-switch>
-              </div>
-            </div>
-          </template>
-        </div>
-      </template>
-
-      <!-- ===================== 隐私 ===================== -->
-      <template v-else-if="sec === 'privacy'">
-        <div class="card">
-          <template v-for="(t, i) in TOGGLES.privacy" :key="t.key">
-            <mdui-divider v-if="i"></mdui-divider>
-            <div class="row">
-              <div class="rt">
-                <b>{{ t.title }}</b>
-                <span>{{ t.desc }}</span>
-              </div>
-              <div class="ctrl">
-                <mdui-switch
-                  :checked="on[t.key]"
-                  @change="on[t.key] = $event.target.checked"
-                ></mdui-switch>
-              </div>
-            </div>
-          </template>
-        </div>
-      </template>
     </section>
   </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, reactive, computed, watch } from 'vue'
 import Icon from '../components/Icon.vue'
 import { useTheme, DEFAULT_SEED } from '../composables/useTheme'
 import { loadPrefs, mergePrefs, savePrefs } from '../composables/usePrefs'
 import { useSession } from '../composables/useSession'
 import { api, shrinkImage } from '../api'
 
-const router = useRouter()
-
 /* ===================== 分类 ===================== */
 const SECTIONS = [
   { key: 'account', label: '账号', icon: 'user' },
-  { key: 'appearance', label: '外观', icon: 'palette' },
-
+  { key: 'appearance', label: '外观', icon: 'palette' }
 ]
 
 const sec = ref('account')
@@ -538,7 +425,7 @@ function doLogout() {
    主题 / 主题色走 useTheme()，和顶栏那个月亮按钮是同一份状态 */
 const { theme, color, setTheme, setColor } = useTheme()
 
-const THEMES = [
+const THEME_ITEMS = [
   { key: 'light', label: '浅色' },
   { key: 'dark', label: '深色' },
   { key: 'auto', label: '跟随系统' }
@@ -555,40 +442,13 @@ const COLORS = [
   { name: '靛', hex: '#4a5c92' }
 ]
 
-/* 分段按钮组：值从组件上读回来（change 事件里最稳的是拿宿主元素的 value） */
-const themeGroup = ref(null)
-const concGroup = ref(null)
-
-function onThemePick() {
-  const v = themeGroup.value?.value
-  if (typeof v === 'string' && v) setTheme(v)
-}
-
 /* ===================== 开关项 =====================
-   加开关：往对应数组里加一条，并在 on 里补一个默认值即可。 */
+   加开关：往数组里加一条，并在 on 里补一个默认值即可。 */
 const TOGGLES = {
   appearance: [
     { key: 'compact', title: '紧凑模式', desc: '减小列表与卡片之间的间距' },
     { key: 'shadow', title: '卡片阴影', desc: '给卡片加一层投影，层次更明显' },
     { key: 'motion', title: '界面动效', desc: '关闭后减少过渡与涟漪动画' }
-  ],
-  notice: [
-    { key: 'nLike', title: '点赞', desc: '有人赞了你的作品时通知你' },
-    { key: 'nComment', title: '评论与回复', desc: '有人评论或回复你时通知你' },
-    { key: 'nFollow', title: '新的关注', desc: '有人关注你时通知你' },
-    { key: 'nDynamic', title: '关注动态', desc: '你关注的人发布新内容时通知你' },
-    { key: 'nSystem', title: '系统通知', desc: '平台公告与账号安全提醒' },
-    { key: 'nDnd', title: '免打扰', desc: '22:00 - 08:00 之间不推送通知' }
-  ],
-  download: [
-    { key: 'dAutoOpen', title: '下载完成后自动打开', desc: '仅对单个文件生效' },
-    { key: 'dKeepLog', title: '保留下载记录', desc: '关闭后下载列表会被清空' }
-  ],
-  privacy: [
-    { key: 'pPublicProfile', title: '公开个人主页', desc: '关闭后只有你自己能看到主页' },
-    { key: 'pShowFollow', title: '公开关注列表', desc: '其他人可以看到你关注了谁' },
-    { key: 'pShowFav', title: '公开收藏', desc: '其他人可以看到你收藏的作品' },
-    { key: 'pSearchable', title: '允许被搜索到', desc: '可以通过昵称或 UID 搜到你' }
   ]
 }
 
@@ -596,37 +456,13 @@ const TOGGLES = {
 const PREFS_DEFAULT = {
   compact: false,
   shadow: true,
-  motion: true,
-  nLike: true,
-  nComment: true,
-  nFollow: true,
-  nDynamic: true,
-  nSystem: true,
-  nDnd: false,
-  dAutoOpen: false,
-  dKeepLog: true,
-  pPublicProfile: true,
-  pShowFollow: true,
-  pShowFav: false,
-  pSearchable: true
+  motion: true
 }
 
 const on = reactive(mergePrefs(PREFS_DEFAULT, loadPrefs()))
 
 /* 改一个开关就落盘一次。开关就十几个、值都是布尔，不用做防抖 */
 watch(on, () => savePrefs({ ...on }), { deep: true })
-
-/* ===================== 下载 ===================== */
-const DOWNLOAD_DIR = 'D:\\KeHub\\Downloads'
-const CONCURRENT = ['1', '2', '3', '5']
-const concurrent = ref('3')
-
-function onConcPick() {
-  const v = concGroup.value?.value
-  if (typeof v === 'string' && v) concurrent.value = v
-}
-
-/* ===================== 关于已移除（版本 / 检查更新 / 开源许可为花架子） ===================== */
 
 /* 会话是异步回来的，所以监听而不是在 onMounted 里直接判断 */
 watch(
@@ -641,11 +477,6 @@ watch(
   },
   { immediate: true }
 )
-
-/* ---------- 操作 ---------- */
-function act(what) {
-  console.log('[settings]', what)
-}
 </script>
 
 <style scoped>
@@ -653,41 +484,67 @@ function act(what) {
   display: flex;
   align-items: flex-start;
   min-height: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
-/* ---------- 左侧分类 ---------- */
+/* ---------- 左侧分类 ----------
+   不再给侧栏铺一块白底：它比内容矮，白块悬在背景图上会显得断掉。
+   现在侧栏透明、只留一排胶囊按钮，和右边的卡片在同一层背景上。 */
 .side {
   position: sticky;
   top: 0;
-  width: 236px;
+  width: 208px;
   flex: none;
   align-self: flex-start;
-  padding: 18px 14px 28px;
-  border-right: 1px solid rgb(var(--mdui-color-outline-variant));
-  background: rgb(var(--mdui-color-surface));
+  padding: 18px 10px 28px 10px;
 }
 
 .side-title {
-  margin: 0 0 14px 10px;
-  font-size: 20px;
+  margin: 0 0 12px 12px;
+  font-size: 18px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
-/* mdui-list 自带内边距，这里归零自己控 */
 .cats {
-  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
-/* 圆角走组件级变量（不带 mdui- 前缀）。
-   高度改不了：min-height: 3.5rem 写在内层 .preset 上，组件没暴露 part 也没有变量 */
-.cats mdui-list-item {
-  --shape-corner-rounded: 9px;
+.cat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0 12px;
+  height: 42px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--mi-color-on-surface-variant);
+  font-family: inherit;
   font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--mi-dur-fast), color var(--mi-dur-fast);
+}
+
+.cat:hover {
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface);
+}
+
+.cat.on {
+  background: var(--mi-color-primary-container);
+  color: var(--mi-color-on-primary-container);
+  font-weight: 600;
 }
 
 .cat-ico {
-  font-size: 19px;
+  font-size: 18px;
+  flex: none;
 }
 
 /* ---------- 右侧内容 ---------- */
@@ -705,13 +562,13 @@ function act(what) {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .card {
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 14px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   overflow: hidden;
 }
 
@@ -723,10 +580,21 @@ function act(what) {
   padding: 14px 18px;
 }
 
-/* 头像 / 头图上传时的进度条（mdui 组件，直接铺满卡片宽度） */
+/* 行间分隔线：贴满卡片宽度 */
+.div {
+  display: block;
+  height: 1px;
+  background: var(--mi-color-outline-variant);
+}
+
+/* 头像 / 头图上传时的进度条 */
 .up-prog {
   margin: 0 18px;
-  --shape-corner: 999px;
+}
+
+/* 内容偏上的行（多行输入框） */
+.row.is-top {
+  align-items: flex-start;
 }
 
 .rt {
@@ -740,13 +608,13 @@ function act(what) {
 .rt b {
   font-size: 14px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .rt span {
   font-size: 12px;
   line-height: 1.5;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* 「用户中心」小标签：贴在字段名后面，一眼看出这条不归本站管 */
@@ -754,8 +622,8 @@ function act(what) {
   margin-left: 6px;
   padding: 1px 7px;
   border-radius: 5px;
-  background: rgb(var(--mdui-color-tertiary-container));
-  color: rgb(var(--mdui-color-on-tertiary-container));
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface-variant);
   font-size: 11px;
   font-weight: 600;
   vertical-align: 1px;
@@ -767,20 +635,20 @@ function act(what) {
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
   font-size: 13px;
   line-height: 1.6;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .notice-ico {
   font-size: 18px;
   flex: none;
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
 }
 
 .notice b {
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .notice-btn {
@@ -795,11 +663,6 @@ function act(what) {
   gap: 10px;
 }
 
-/* mdui 组件的圆角是组件级变量（不带 mdui- 前缀），直接覆盖 */
-.ctrl mdui-button {
-  --shape-corner: 9px;
-}
-
 /* ---------- 控件 ---------- */
 .ava {
   width: 40px;
@@ -808,8 +671,8 @@ function act(what) {
   place-items: center;
   border-radius: 50%;
   overflow: hidden;
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
   font-size: 17px;
   font-weight: 600;
   line-height: 1;
@@ -823,29 +686,84 @@ function act(what) {
   object-fit: cover;
 }
 
-/* 退出登录：mdui-button 没有 danger 变体，用 text 变体 + 错误色 */
+/* 退出登录：只用文字变体 + 错误色 */
 .danger {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
-/* 输入框：mdui 组件内部只能通过 ::part() 定制 */
+/* 输入框宽度（高度 / 圆角由 mi-input 自己管） */
 .tf {
   width: 300px;
 }
 
-.tf::part(container) {
-  height: 40px;
-  border-radius: 9px;
-}
-
-.tf::part(input) {
+/* 多行正文：和 mi-input 同一套边框 / 底色，只是能换行 */
+.ta {
+  width: 300px;
+  padding: 10px 12px;
+  border: 1px solid var(--mi-color-outline-variant);
+  border-radius: 10px;
+  background: var(--mi-color-surface-low);
+  color: var(--mi-color-on-surface);
+  font-family: inherit;
   font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
 }
 
-/* 多行（个人主页正文）：容器高度交给 rows 决定，别被上面那条 40px 压死 */
-.tf-area::part(container) {
-  height: auto;
-  padding: 8px 0;
+.ta:focus {
+  outline: none;
+  border-color: var(--mi-color-primary);
+}
+
+/* 开关：MD3 轨道 + 圆点，纯 CSS，不依赖组件库 */
+.tgl {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  cursor: pointer;
+}
+
+.tgl input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.tgl-track {
+  display: block;
+  width: 52px;
+  height: 32px;
+  border: 2px solid var(--mi-color-outline);
+  border-radius: 999px;
+  background: var(--mi-color-surface-container);
+  transition: background var(--mi-dur-fast), border-color var(--mi-dur-fast);
+}
+
+.tgl-dot {
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 6px;
+  border-radius: 50%;
+  background: var(--mi-color-outline);
+  transition: transform var(--mi-dur), background var(--mi-dur-fast);
+}
+
+.tgl input:checked + .tgl-track {
+  border-color: var(--mi-color-primary);
+  background: var(--mi-color-primary);
+}
+
+.tgl input:checked + .tgl-track .tgl-dot {
+  background: var(--mi-color-on-primary);
+  transform: translateX(20px);
+}
+
+.tgl input:focus-visible + .tgl-track {
+  outline: 2px solid var(--mi-color-primary);
+  outline-offset: 2px;
 }
 
 /* 选图的 input 藏起来，由「更换头像 / 更换头图」按钮触发 */
@@ -855,30 +773,24 @@ function act(what) {
 
 /* 保存结果提示 */
 .err {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .save {
-  --shape-corner: 9px;
+  min-width: 96px;
 }
 
 .uid,
 .path {
   padding: 5px 10px;
   border-radius: 7px;
-  background: rgb(var(--mdui-color-surface-container));
-  color: rgb(var(--mdui-color-on-surface-variant));
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface-variant);
   font-family: ui-monospace, Menlo, Consolas, monospace;
   font-size: 13px;
 }
 
-/* 分段按钮组 */
-.seg {
-  --shape-corner: 10px;
-  font-size: 13px;
-}
-
-/* 主题色色板（mdui 没有色板组件，这个只能自己来） */
+/* 主题色色板 */
 .swatches {
   display: flex;
   align-items: center;
@@ -901,17 +813,17 @@ function act(what) {
 
 /* 选中的圈：用 box-shadow 而不是 border，色块本身不会变形 */
 .sw.active {
-  box-shadow: 0 0 0 2px rgb(var(--mdui-color-surface)), 0 0 0 4px rgb(var(--mdui-color-on-surface));
+  box-shadow: 0 0 0 2px var(--mi-color-surface), 0 0 0 4px var(--mi-color-on-surface);
 }
 
 .sw.reset {
   width: auto;
   height: 28px;
   padding: 0 12px;
-  border: 1px solid rgb(var(--mdui-color-outline));
+  border: 1px solid var(--mi-color-outline);
   border-radius: 14px;
   background: transparent;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   font-size: 12px;
   font-family: inherit;
 }
@@ -919,6 +831,6 @@ function act(what) {
 .footnote {
   margin: 6px 0 0;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 </style>

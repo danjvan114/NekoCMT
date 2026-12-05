@@ -45,21 +45,21 @@ onMounted(openCenterMessages)
 
 .ico {
   font-size: 40px;
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
 }
 
 .title {
   margin: 0;
   font-size: 22px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .desc {
   margin: 0;
   font-size: 14px;
   line-height: 1.7;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .go {

@@ -15,8 +15,64 @@ body {
   font-size: 14px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+
+  /* 背景只留这一层黑幕渐变，底色不设 —— 一旦把底色写成 var(--mi-color-surface)，
+     深色主题下就和顶栏 / 侧栏同色，两条栏会跟背景糊在一起看不出边界。
+     fixed 让它在滚动时钉在视口上，不跟着内容跑。 */
+  background-image: linear-gradient(
+    to top,
+    rgb(0 0 0 / 0.82) 0%,
+    rgb(0 0 0 / 0.64) 26%,
+    rgb(0 0 0 / 0.40) 54%,
+    rgb(0 0 0 / 0) 80%
+  );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 #app {
   min-height: 100%;
+}
+
+/* ---------- 禁止选中 / 禁止拖图 ----------
+   整站按「应用」来用：正文不让拉蓝，只在输入框和可编辑区域放开。
+   图片默认能被拖出来变成半透明缩略图，一并关掉。 */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+input,
+textarea,
+select,
+[contenteditable="true"] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+img,
+svg,
+video {
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+/* ---------- 滚动条全隐藏 ----------
+   滚动照旧能用（滚轮 / 触控板 / 键盘），只是不画条：
+   · 不会突然出现把内容顶得左右跳
+   · 不会在深色主题里露出一条系统灰边
+   Chromium 的滚动条会占布局宽度，宽高都归 0 之后布局就稳了。 */
+* {
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* 老 Edge */
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* 已经不画条了，gutter 再留白就只剩一块空边 */
+html {
+  scrollbar-gutter: auto;
 }

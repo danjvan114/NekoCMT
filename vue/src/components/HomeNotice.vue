@@ -78,16 +78,16 @@ function onJamClick(e) {
 
 .card {
   padding: 14px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 12px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
 }
 
 .card-title {
   margin: 0 0 10px;
   font-size: 14px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 /* ---------- 公告列表 ---------- */
@@ -120,8 +120,8 @@ function onJamClick(e) {
   display: inline-flex;
   align-items: center;
   border-radius: 5px;
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
   font-size: 11px;
   font-weight: 600;
   line-height: 1;
@@ -130,13 +130,13 @@ function onJamClick(e) {
 .date {
   flex: none;
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   font-variant-numeric: tabular-nums;
 }
 
 .news-title {
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -146,7 +146,7 @@ function onJamClick(e) {
   margin: 0;
   font-size: 12px;
   line-height: 1.65;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   display: -webkit-box;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
@@ -170,7 +170,7 @@ function onJamClick(e) {
 .jam-sub {
   font-size: 13px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .jam-title {
@@ -178,14 +178,14 @@ function onJamClick(e) {
   font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .jam-det {
   margin: 6px 0 0;
   font-size: 12px;
   line-height: 1.65;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .jam-link {
@@ -195,7 +195,7 @@ function onJamClick(e) {
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
   text-decoration: none;
 }
 

@@ -1,6 +1,16 @@
 import crypto from 'crypto'
 import { db, hashPass, makeSalt, newToken } from './db.js'
-import { ok, bad, readJson, need, pubUser, pubSelf, tokenOf } from './util.js'
+import {
+  ok,
+  bad,
+  readJson,
+  need,
+  pubUser,
+  pubSelf,
+  tokenOf,
+  setTokenCookie,
+  clearTokenCookie
+} from './util.js'
 import { withCenterData } from './sso.js'
 
 /* 用户名：2-20 位，字母数字下划线或中文 */
@@ -38,7 +48,9 @@ export async function register(req, res) {
     .run(name, salt, hashPass(pass, salt), name, Date.now())
 
   const uid = Number(info.lastInsertRowid)
-  ok(res, { token: issue(uid), user: pubUser(byUid(uid)) })
+  const token = issue(uid)
+  setTokenCookie(req, res, token)
+  ok(res, { user: pubUser(byUid(uid)) })
 }
 
 /** 登录。用户名或昵称都行 */
@@ -52,14 +64,15 @@ export async function login(req, res) {
   // 用户不存在和密码错误返回同一句话，别帮人探测账号
   if (!u || !sameHash(hashPass(pass, u.salt), u.hash)) throw bad('用户名或密码不对', 401)
 
-  ok(res, { token: issue(u.uid), user: pubUser(u) })
+  setTokenCookie(req, res, issue(u.uid))
+  ok(res, { user: pubUser(u) })
 }
 
-/** 退出登录：把当前 token 从服务端删掉。
- *  删了之后客户端再拿这个 token 请求就是 401，前端会自动退出登录。 */
+/** 退出登录：把 cookie 里那个 token 从服务端删掉，并让浏览器丢掉 cookie */
 export function logout(req, res, url) {
   const t = tokenOf(req, url)
   if (t) db.prepare('DELETE FROM tokens WHERE token = ?').run(t)
+  clearTokenCookie(req, res)
   ok(res)
 }
 

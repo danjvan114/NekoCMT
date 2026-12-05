@@ -7,9 +7,18 @@
  */
 
 :root {
-  /* ---------- 强调色（换主题色就是这个） ---------- */
-  --mi-accent: #bdfb0e;
-  --mi-on-accent: #1a1c00;
+  /* ---------- 强调色（换主题色就是这个） ----------
+     种子色只有一份，但一个值不可能兼顾深浅两套底：
+     JS（UI/theme.js）按种子算出「浅色可用的压深版」和「深色可用的提亮版」，
+     分别写进 --mi-accent-light / --mi-accent-dark，这里按主题各取一个。
+     下面两行是 JS 还没跑时的兜底值。 */
+  --mi-accent-light: #5c6f00;
+  --mi-accent-dark: #bdfb0e;
+  --mi-on-accent-light: #ffffff;
+  --mi-on-accent-dark: #1a1c00;
+
+  --mi-accent: var(--mi-accent-light);
+  --mi-on-accent: var(--mi-on-accent-light);
 
   /* ---------- 语义色 ---------- */
   --mi-color-primary: var(--mi-accent);
@@ -72,6 +81,10 @@
 }
 
 .mi-theme-dark {
+  /* 深色底才用高亮青柠，黑字压上去 */
+  --mi-accent: var(--mi-accent-dark);
+  --mi-on-accent: var(--mi-on-accent-dark);
+
   --mi-color-primary-container: color-mix(in srgb, var(--mi-accent) 30%, #000000);
   --mi-color-on-primary-container: color-mix(in srgb, var(--mi-accent) 70%, #ffffff);
 
@@ -93,6 +106,9 @@
 
 @media (prefers-color-scheme: dark) {
   .mi-theme-auto {
+    --mi-accent: var(--mi-accent-dark);
+    --mi-on-accent: var(--mi-on-accent-dark);
+
     --mi-color-primary-container: color-mix(in srgb, var(--mi-accent) 30%, #000000);
     --mi-color-on-primary-container: color-mix(in srgb, var(--mi-accent) 70%, #ffffff);
 

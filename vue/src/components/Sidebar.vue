@@ -1,18 +1,18 @@
 <template>
-  <aside class="sidebar">
-    <nav class="nav">
-      <mdui-list class="list">
-        <mdui-list-item
-          v-for="it in ITEMS"
-          :key="it.key"
-          rounded
-          :active="active === it.key"
-          @click="go(it.path)"
-        >
-          <Icon slot="icon" :name="it.icon" class="ico" />
-          {{ it.label }}
-        </mdui-list-item>
-      </mdui-list>
+  <aside class="rail">
+    <nav class="rail__nav">
+      <button
+        v-for="it in ITEMS"
+        :key="it.key"
+        class="rail__item"
+        :class="{ 'is-active': active === it.key }"
+        type="button"
+        :title="it.label"
+        @click="go(it.path)"
+      >
+        <Icon :name="it.icon" class="rail__icon" />
+        <span class="rail__label">{{ it.label }}</span>
+      </button>
     </nav>
   </aside>
 </template>
@@ -30,7 +30,6 @@ const router = useRouter()
 const ITEMS = [
   { key: 'home', label: '首页', icon: 'home', path: '/' },
   { key: 'library', label: '内容库', icon: 'gamepad', path: '/library' },
-  { key: 'market', label: '市场', icon: 'box', path: '/market' },
   { key: 'community', label: '社区', icon: 'book', path: 'https://hub.kitter.cn' }
 ]
 
@@ -42,36 +41,84 @@ const active = computed(() =>
 )
 
 function go(path) {
-  if (path && route.path !== path) router.push(path)
+  if (!path) return
+  /* 社区是站外地址，不能走 router.push，否则会被当成站内路径 */
+  if (/^https?:\/\//.test(path)) {
+    window.open(path, '_blank', 'noopener')
+    return
+  }
+  if (route.path !== path) router.push(path)
 }
 </script>
 
 <style scoped>
-/* 颜色全部走 mdui 设计令牌（mdui-list-item 的 active 态用的就是
-   secondary-container / on-secondary-container，和这里一致）。
-   注意：mdui 的颜色变量是 RGB 三元组，必须包一层 rgb() */
-.sidebar {
-  width: 220px;
+/* 窄竖栏：图标在上、文字在下，一列排下来 */
+.rail {
+  width: 76px;
   flex: none;
   overflow-y: auto;
-  padding: 8px 16px 32px;
-  background: rgb(var(--mdui-color-surface));
-  font-size: 14px;
+  padding: 12px 8px;
+  background: var(--mi-color-surface);
+  border-right: 1px solid var(--mi-color-outline-variant);
+  font-family: var(--mi-font);
 }
 
-/* mdui-list 自带内边距，这里归零自己控 */
-.list {
-  padding: 0;
+.rail__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
-/* 圆角走组件级变量（不带 mdui- 前缀）。
-   高度改不了：min-height: 3.5rem 写在内层 .preset 上，组件既没暴露 part
-   也没有对应变量，外面写 min-height 是无效的（实测仍是 56px），就按 Material 默认来 */
-.list mdui-list-item {
-  --shape-corner-rounded: 10px;
+.rail__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  padding: 10px 2px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--mi-color-on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.ico {
-  font-size: 20px;
+.rail__item:hover {
+  background: color-mix(in srgb, var(--mi-color-on-surface) 6%, transparent);
+  color: var(--mi-color-on-surface);
+}
+
+.rail__item.is-active {
+  background: var(--mi-color-primary-container);
+  color: var(--mi-color-on-primary-container);
+}
+
+.rail__icon {
+  font-size: 21px;
+  flex: none;
+}
+
+.rail__label {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+}
+
+/* 窄屏再收一档，只留图标 */
+@media (max-width: 720px) {
+  .rail {
+    width: 60px;
+    padding: 10px 6px;
+  }
+  .rail__label {
+    display: none;
+  }
+  .rail__item {
+    padding: 11px 2px;
+  }
 }
 </style>

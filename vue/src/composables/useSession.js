@@ -1,5 +1,5 @@
 import { ref, computed } from 'vue'
-import { api, getToken, setToken } from '../api'
+import { api } from '../api'
 
 /* ===================== 全局单例 =====================
    顶栏、个人主页、设置页都要看同一份登录态，所以状态放模块作用域，
@@ -32,19 +32,23 @@ function hash(str) {
 
 /* ===================== 动作 ===================== */
 
-/** 拉一次当前用户 + 未读数 */
+/** 拉一次当前用户 + 未读数。
+ *  凭证在 HttpOnly cookie 里，JS 看不到，所以每次启动都直接问一次 /api/auth/me：
+ *  没登录会 401，这里吞掉，当成游客。
+ *  并发保护：启动探测和登录回跳可能同时跑，只有最后一次的结果算数，
+ *  否则晚回来的游客探测会把刚登录的会话清成空。 */
+let refreshSeq = 0
+
 export async function refresh() {
-  if (!getToken()) {
-    user.value = null
-    ready.value = true
-    return null
-  }
+  const my = ++refreshSeq
   try {
     const r = await api.me()
+    if (my !== refreshSeq) return user.value
     user.value = r.user
     stats.value = r.stats
     await refreshNotice()
   } catch {
+    if (my !== refreshSeq) return user.value
     user.value = null
   } finally {
     ready.value = true
@@ -54,7 +58,7 @@ export async function refresh() {
 
 /** 只刷未读角标（顶栏铃铛） */
 async function refreshNotice() {
-  if (!getToken()) {
+  if (!user.value) {
     unread.value = 0
     return
   }
@@ -75,15 +79,15 @@ async function refreshNotice() {
  */
 function clearUnread() {
   unread.value = 0
-  if (!getToken()) return
+  if (!user.value) return
   api.readMsgs('all').catch(() => {})
 }
 
 async function login(name, pass) {
   busy.value = true
   try {
+    // 服务端把 cookie 塞进响应，登录态从这里开始
     const r = await api.login(name, pass)
-    setToken(r.token)
     user.value = r.user
     await refresh()
     return r.user
@@ -96,7 +100,6 @@ async function register(name, pass) {
   busy.value = true
   try {
     const r = await api.register(name, pass)
-    setToken(r.token)
     user.value = r.user
     await refresh()
     return r.user
@@ -107,11 +110,11 @@ async function register(name, pass) {
 
 async function logout() {
   try {
+    // 服务端删 token + 清 cookie，这一步不能省，否则下次刷新又「登录着」
     await api.logout()
   } catch {
     /* 服务端已经失效也没关系 */
   }
-  setToken('')
   user.value = null
   stats.value = { works: 0, following: 0, followers: 0, likes: 0, favs: 0 }
   unread.value = 0

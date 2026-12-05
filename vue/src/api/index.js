@@ -2,26 +2,15 @@
  * 前端接口客户端。
  * - 所有接口都在 /api 下，开发时由 vite 代理到 server.js(8897)
  * - 服务端成功直接返回数据本身；失败是 { err } + 非 2xx，这里统一抛 ApiError
- * - token 放 localStorage，请求时带 Authorization: Bearer
+ * - 登录凭证是服务端下发的 HttpOnly cookie（kehub_token），JS 读不到也不用管：
+ *   同源请求浏览器自动带上，所以这里不设任何 Authorization 头
  */
 
-const TOKEN_KEY = 'kehub.token'
-
-export function getToken() {
-  try {
-    return localStorage.getItem(TOKEN_KEY) || ''
-  } catch {
-    return ''
-  }
-}
-
-export function setToken(t) {
-  try {
-    if (t) localStorage.setItem(TOKEN_KEY, t)
-    else localStorage.removeItem(TOKEN_KEY)
-  } catch {
-    /* 隐私模式下 localStorage 会抛，忽略即可 */
-  }
+/** 以前存在 localStorage 里的老 token，升级后清掉，别留一份能被脚本读到的凭证 */
+try {
+  localStorage.removeItem('kehub.token')
+} catch {
+  /* 隐私模式忽略 */
 }
 
 export class ApiError extends Error {
@@ -44,10 +33,8 @@ function qs(query) {
   return s ? `?${s}` : ''
 }
 
-async function request(path, { method = 'GET', body, query } = {}) {
+async function request(path, { method = 'GET', body, query, quiet } = {}) {
   const headers = {}
-  const token = getToken()
-  if (token) headers.Authorization = `Bearer ${token}`
   if (body !== undefined) headers['Content-Type'] = 'application/json'
 
   let res
@@ -55,6 +42,7 @@ async function request(path, { method = 'GET', body, query } = {}) {
     res = await fetch(`/api/${path}${qs(query)}`, {
       method,
       headers,
+      credentials: 'same-origin',
       body: body === undefined ? undefined : JSON.stringify(body)
     })
   } catch {
@@ -72,10 +60,10 @@ async function request(path, { method = 'GET', body, query } = {}) {
   }
 
   if (!res.ok) {
-    // 登录过期：清掉本地 token，并广播一声让会话状态一起归零。
-    // 只清 localStorage 不够 —— 内存里还留着 user，界面会「假装还登录着」。
-    if (res.status === 401) {
-      setToken('')
+    // 登录过期 / 在别处登出：服务端已把 cookie 作废，这里只负责把界面状态归零。
+    // quiet = 这次只是探活（auth/me），401 表示「还没登录」，不该广播 ——
+    // 否则启动时那次游客探测晚回来，会把刚登录成功的会话又清成游客。
+    if (res.status === 401 && !quiet) {
       try {
         window.dispatchEvent(new Event('kehub:unauth'))
       } catch {
@@ -95,10 +83,8 @@ async function request(path, { method = 'GET', body, query } = {}) {
  */
 export function postProgress(path, body, onProgress) {
   return new Promise((resolve, reject) => {
-    const token = getToken()
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `/api/${path}`)
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
     xhr.setRequestHeader('Content-Type', 'application/json')
 
     if (typeof onProgress === 'function') {
@@ -120,7 +106,6 @@ export function postProgress(path, body, onProgress) {
         resolve(data)
       } else {
         if (xhr.status === 401) {
-          setToken('')
           try {
             window.dispatchEvent(new Event('kehub:unauth'))
           } catch {
@@ -210,10 +195,8 @@ export const MARKET_MAX = 10 * 1024 * 1024
 
 export function mktUpload(file, onProgress) {
   return new Promise((resolve, reject) => {
-    const token = getToken()
     const xhr = new XMLHttpRequest()
     xhr.open('POST', `/api/mkt/file?name=${encodeURIComponent(file.name)}`)
-    if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
     xhr.setRequestHeader('Content-Type', 'application/octet-stream')
 
     if (typeof onProgress === 'function') {
@@ -235,7 +218,6 @@ export function mktUpload(file, onProgress) {
         resolve(data)
       } else {
         if (xhr.status === 401) {
-          setToken('')
           try {
             window.dispatchEvent(new Event('kehub:unauth'))
           } catch {
@@ -259,7 +241,7 @@ export const api = {
   register: (name, pass) => request('auth/register', { method: 'POST', body: { name, pass } }),
   login: (name, pass) => request('auth/login', { method: 'POST', body: { name, pass } }),
   logout: () => request('auth/logout', { method: 'POST' }),
-  me: () => request('auth/me'),
+  me: () => request('auth/me', { quiet: true }),
 
   /* 用户中心（Neko SSO）
      把当前地址报给服务端，让它算出正确的回跳地址（开发时 vite 代理会改 Host） */

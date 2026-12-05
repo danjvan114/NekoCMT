@@ -65,53 +65,8 @@
 import { ref, computed } from 'vue'
 import { useRouter } from 'vue-router'
 
-/* ===================== Banner 内容（只改这里） =====================
-   字段：
-     pic   图片地址
-     bq    标签，写 "冒险 独立游戏 剧情" 或 ["冒险","独立游戏"] 都行
-     name  名称（大标题）
-     det   简介
-     js    点击「立即探索」后执行的代码。可以写字符串，也可以直接写函数
-           （字符串里能拿到 ctx，例："ctx.router.push('/play/1')"）
-     price 可选，默认「免费」
-   图片资源：https://pan2.pgrm.top/pic/epg1.png ~ epg9.png            */
-const BANNERS = [
-  {
-    pic: 'https://cdn-community.bcmcdn.com/47/community/A7e0BFiHoDm8xoLgwEMZr1xOpGrQV8XRC34GndDNU7I5.avif?hash=FqCEbnyFJrffLMOl_mKXjd6oWhv1',
-    bq: 'kitterHub 第三方 ',
-    name: '灵岛',
-    det: 'https://lingdaotest.kitter.cn/',
-    js: "window.open('https://kitter.cn', '_blank')"
-  },
-  {
-    pic: 'https://store.kittennexpanse.site/files/wshot-i5mq86oe-mvchp67w-0',
-    bq: '社区官方',
-    name: '点猫网盘',
-    det: '超级好用的网盘，支持大文件上传、分享、在线预览、在线播放。找作者还可以白嫖会员哦~~~~~（）',
-    js: "window.open('https://store.kittennexpanse.site/work/cd17533581fe', '_blank')"
-  },
-  {
-    pic: '',
-    bq: '广告招租',
-    name: '广告位招租',
-    det: '免费提供广告位，欢迎联系2690180230（QQ）喵喵。让更多人看到你的作品！',
-    js: "window.open('https://qm.qq.com/q/G14upfWNIm', '_blank')"
-  },
-    {
-    pic: 'https://cdn-community.bcmcdn.com/47/community/yGbwfzAgXTqdziJiyNEPC8BT3rxzGc0KNCfMVHM2kacR.png?hash=Fjh57yZ-ESdsy0vTG8lcyMkYV9lV',
-    bq: '',
-    name: 'Boxcef Community',
-    det: 'Boxcef Community 是一个社区',
-    js: "window.open('https://boxcef.top/', '_blank')"
-  }
-  
-  
-
-
-  
-]
-
-/* ================================================================= */
+/* 内容已抽到 src/data/banners.js，首页「官方动态」卡片共用同一份 */
+import { BANNERS } from '../data/banners'
 
 const router = useRouter()
 const index = ref(0)
@@ -166,7 +121,7 @@ function runAction(slide) {
   height: 250px;
   border-radius: 14px;
   overflow: hidden;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
 }
 
 .stage-bg {
@@ -345,7 +300,7 @@ function runAction(slide) {
   border-radius: 10px;
   overflow: hidden;
   border: 2px solid transparent;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
   transition: border-color 0.15s;
 }
 
@@ -359,20 +314,20 @@ function runAction(slide) {
 }
 
 .thumb.active .thumb-pic {
-  border-color: rgb(var(--mdui-color-primary));
+  border-color: var(--mi-color-primary);
 }
 
 .thumb-name {
   font-size: 12px;
   text-align: center;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .thumb.active .thumb-name {
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   font-weight: 600;
 }
 </style>

@@ -12,7 +12,7 @@ import path from 'path'
 import crypto from 'crypto'
 import { fileURLToPath } from 'url'
 import { db, makeSalt, hashPass, newToken } from './db.js'
-import { ok, bad, readJson, pubUser } from './util.js'
+import { ok, bad, readJson, pubUser, setTokenCookie } from './util.js'
 
 const ROOT = path.join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const CFG_PATH = path.join(ROOT, 'config.json')
@@ -371,5 +371,7 @@ export async function decode(req, res) {
   const token = newToken()
   db.prepare('INSERT INTO tokens (token, uid, at) VALUES (?, ?, ?)').run(token, u.uid, Date.now())
 
-  ok(res, { token, user: pubUser(u) })
+  // 凭证只放在 HttpOnly cookie 里，响应体不再回 token
+  setTokenCookie(req, res, token)
+  ok(res, { user: pubUser(u) })
 }

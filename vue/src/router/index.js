@@ -40,6 +40,9 @@ const routes = [
     ]
   },
 
+  // 试玩页：/play/:wid 独立整页跑作品，不进外壳（没有顶栏侧栏）
+  { path: '/play/:wid', name: 'play', component: () => import('../views/PlayView.vue') },
+
   // 用户中心授权后的回跳页。不带外壳，独立整页 —— 它只负责把 login 参数交给后端。
   // ⚠️ 必须排在下面那条通配之前，否则会被重定向掉。
   { path: '/login/at', name: 'login-callback', component: () => import('../views/LoginCallbackView.vue') },

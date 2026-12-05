@@ -1,16 +1,19 @@
 <template>
   <!-- 自己的主页不显示关注按钮 -->
-  <mdui-button
+  <mi-btn
     v-if="!isSelf"
     class="follow"
     :class="{ small }"
-    :variant="on ? 'outlined' : 'filled'"
+    :variant="on ? 'outline' : 'solid'"
+    :size="small ? 'sm' : 'md'"
     :disabled="busy"
     @click="toggle"
   >
-    <Icon slot="icon" :name="on ? 'check' : 'follow'" :stroke-width="on ? 2.4 : 1.8" />
+    <template #icon>
+      <Icon :name="on ? 'check' : 'follow'" :stroke-width="on ? 2.4 : 1.8" />
+    </template>
     {{ on ? '已关注' : '关注' }}
-  </mdui-button>
+  </mi-btn>
 </template>
 
 <script setup>
@@ -75,13 +78,11 @@ async function toggle() {
 
 <style scoped>
 .follow {
-  --shape-corner: 999px;
   flex: none;
 }
 
 /* 紧凑版：右栏卡片里空间小 */
 .follow.small {
-  height: 32px;
   font-size: 13px;
 }
 </style>

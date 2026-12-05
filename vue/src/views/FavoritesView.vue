@@ -189,7 +189,7 @@ async function unfav(wid) {
   flex: none;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .search {
@@ -232,8 +232,8 @@ async function unfav(wid) {
 
 /* 选中态默认是 secondary-container，这里改成主色（对齐设计稿） */
 .filters mdui-chip[selected] {
-  background: rgb(var(--mdui-color-primary));
-  color: rgb(var(--mdui-color-on-primary));
+  background: var(--mi-color-primary);
+  color: var(--mi-color-on-primary);
 }
 
 /* mdui 的颜色变量是逗号分隔的 RGB 三元组，不能写 rgb(var(--x) / 0.3) */
@@ -245,28 +245,29 @@ async function unfav(wid) {
   display: inline-grid;
   place-items: center;
   border-radius: 10px;
-  background: rgb(var(--mdui-color-surface-container-high));
-  color: rgb(var(--mdui-color-on-surface-variant));
+  background: var(--mi-color-surface-high);
+  color: var(--mi-color-on-surface-variant);
   font-size: 12px;
   font-weight: 600;
   line-height: 1;
 }
 
 .filters mdui-chip[selected] .cnt {
-  background: rgb(var(--mdui-color-on-primary));
-  color: rgb(var(--mdui-color-primary));
+  background: var(--mi-color-on-primary);
+  color: var(--mi-color-primary);
 }
 
 /* ---------- 卡片网格 ---------- */
 .hint {
   margin: 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  /* 和首页卡片同一规格：固定 220px 列，卡片尺寸全站一致 */
+  grid-template-columns: repeat(auto-fill, 220px);
   gap: 16px;
 }
 
@@ -318,7 +319,7 @@ async function unfav(wid) {
   align-items: center;
   gap: 6px;
   padding: 72px 20px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .empty-ico {
@@ -329,7 +330,7 @@ async function unfav(wid) {
 .empty b {
   margin-top: 6px;
   font-size: 14px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .empty p {

@@ -767,19 +767,19 @@ watch(wid, loadWork)
   margin: 0;
   font-size: 21px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sub {
   margin: 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .card {
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 14px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   overflow: hidden;
 }
 
@@ -805,13 +805,13 @@ watch(wid, loadWork)
 .rt b {
   font-size: 14px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .rt span {
   font-size: 12px;
   line-height: 1.55;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .ctrl {
@@ -853,7 +853,7 @@ watch(wid, loadWork)
 
 /* 「删除图片」：文字按钮走错误色，和「删除作品」一致 */
 .del-img {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 /* 「选填」小标 */
@@ -865,8 +865,8 @@ watch(wid, loadWork)
   font-weight: 500;
   font-style: normal;
   vertical-align: 1px;
-  color: rgb(var(--mdui-color-on-surface-variant));
-  background: rgb(var(--mdui-color-surface-container-high));
+  color: var(--mi-color-on-surface-variant);
+  background: var(--mi-color-surface-high);
 }
 
 .ctrl mdui-button {
@@ -912,8 +912,8 @@ watch(wid, loadWork)
   place-items: center;
   border-radius: 8px;
   overflow: hidden;
-  background: rgb(var(--mdui-color-surface-container));
-  color: rgb(var(--mdui-color-on-surface-variant));
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface-variant);
 }
 
 .thumb img {
@@ -939,7 +939,7 @@ watch(wid, loadWork)
 }
 
 .danger {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .danger-btn {
@@ -949,7 +949,7 @@ watch(wid, loadWork)
 }
 
 .err {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .confirm {

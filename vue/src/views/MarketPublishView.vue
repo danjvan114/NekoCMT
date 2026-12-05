@@ -339,24 +339,24 @@ function cancel() {
   margin: 0;
   font-size: 21px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sub {
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .sub b {
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .card {
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 14px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   overflow: hidden;
 }
 
@@ -381,13 +381,13 @@ function cancel() {
 .rt b {
   font-size: 14px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .rt span {
   font-size: 12px;
   line-height: 1.55;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .ctrl {
@@ -448,8 +448,8 @@ function cancel() {
   display: grid;
   place-items: center;
   border-radius: 10px;
-  background: rgb(var(--mdui-color-surface-container));
-  color: rgb(var(--mdui-color-on-surface-variant));
+  background: var(--mi-color-surface-container);
+  color: var(--mi-color-on-surface-variant);
 }
 
 .thumb-ico {
@@ -466,18 +466,18 @@ function cancel() {
 
 .file-name {
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   word-break: break-all;
 }
 
 .file-size {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .file-hint {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .prog {
@@ -494,7 +494,7 @@ function cancel() {
 }
 
 .err {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .file {

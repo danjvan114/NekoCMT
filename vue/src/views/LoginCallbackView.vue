@@ -32,7 +32,7 @@
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import Icon from '../components/Icon.vue'
-import { api, setToken } from '../api'
+import { api } from '../api'
 import { refresh, takeBackPath, openLogin } from '../composables/useSession'
 
 const route = useRoute()
@@ -50,8 +50,8 @@ onMounted(async () => {
   }
 
   try {
-    const r = await api.ssoDecode(String(raw))
-    setToken(r.token)
+    // sso/decode 的响应里带 Set-Cookie，登录态在浏览器里就位了
+    await api.ssoDecode(String(raw))
     await refresh()
     state.value = 'done'
     router.replace(takeBackPath())
@@ -78,7 +78,7 @@ function home() {
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
 }
 
 .card {
@@ -89,9 +89,9 @@ function home() {
   align-items: center;
   gap: 6px;
   padding: 32px 24px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 20px;
-  background: rgb(var(--mdui-color-surface-container-low));
+  background: var(--mi-color-surface-low);
   text-align: center;
 }
 
@@ -102,14 +102,14 @@ function home() {
 .title {
   font-size: 16px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sub {
   margin: 0;
   font-size: 13px;
   line-height: 1.6;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .ok-icon,
@@ -119,11 +119,11 @@ function home() {
 }
 
 .ok-icon {
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
 }
 
 .bad-icon {
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .acts {

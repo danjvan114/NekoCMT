@@ -278,15 +278,15 @@ function more() {
   flex: none;
   align-self: flex-start;
   padding: 18px 14px 28px;
-  border-right: 1px solid rgb(var(--mdui-color-outline-variant));
-  background: rgb(var(--mdui-color-surface));
+  border-right: 1px solid var(--mi-color-outline-variant);
+  background: var(--mi-color-surface);
 }
 
 .side-title {
   margin: 0 0 14px 10px;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .side-search {
@@ -338,7 +338,7 @@ function more() {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .head-actions {
@@ -357,7 +357,7 @@ function more() {
   margin: 18px 0 10px;
   font-size: 13px;
   font-weight: 600;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .list {
@@ -374,14 +374,14 @@ function more() {
   align-items: flex-start;
   gap: 14px;
   padding: 16px 18px;
-  border: 1px solid rgb(var(--mdui-color-outline-variant));
+  border: 1px solid var(--mi-color-outline-variant);
   border-radius: 14px;
-  background: rgb(var(--mdui-color-surface));
+  background: var(--mi-color-surface);
   transition: background 0.15s;
 }
 
 .file:hover {
-  background: rgb(var(--mdui-color-surface-container-low));
+  background: var(--mi-color-surface-low);
 }
 
 .ficon {
@@ -408,7 +408,7 @@ function more() {
   min-width: 0;
   font-size: 14px;
   line-height: 1.4;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -418,7 +418,7 @@ function more() {
   flex: none;
   margin: -6px -6px -6px 0;
   font-size: 20px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* 操作行 */
@@ -436,12 +436,12 @@ function more() {
 /* 「重试」贴到行尾，和截图一致 */
 .retry {
   margin-left: auto;
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
 }
 
 .state {
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 空态 ---------- */
@@ -451,13 +451,13 @@ function more() {
   align-items: center;
   gap: 6px;
   padding: 72px 20px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .hint {
   margin: 14px 0 0;
   font-size: 13px;
-  color: rgb(var(--mdui-color-error));
+  color: var(--mi-color-error);
 }
 
 .empty-ico {
@@ -468,7 +468,7 @@ function more() {
 .empty b {
   margin-top: 6px;
   font-size: 14px;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .empty p {

@@ -1,9 +1,23 @@
 <template>
   <div class="page">
-    <!-- 顶部：左 banner + 右公告栏 -->
+    <!-- 顶部：左侧时钟 + 天气（电视桌面那种），右侧公告栏 -->
     <section class="hero">
-      <HomeBanner class="hero-main" />
+      <div class="hero-main hero-blank">
+        <HomeClock />
+      </div>
       <HomeNotice class="hero-side" />
+    </section>
+
+    <!-- 官方动态 -->
+    <section class="feed">
+      <header class="sec-head">
+        <h2 class="sec-title">官方动态</h2>
+        <span class="sec-sub">官方发布的公告与活动</span>
+      </header>
+
+      <div class="feed-body">
+        <BannerCard v-for="b in BANNERS" :key="b.name" :item="b" />
+      </div>
     </section>
 
     <!-- 最新推荐 -->
@@ -32,8 +46,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { api } from '../api'
-import HomeBanner from '../components/HomeBanner.vue'
 import HomeNotice from '../components/HomeNotice.vue'
+import HomeClock from '../components/HomeClock.vue'
+import BannerCard from '../components/BannerCard.vue'
+import { BANNERS } from '../data/banners'
 import NkCard from '../components/NkCard.vue'
 
 /* 最新推荐：按投稿时间倒序取前 10 件，卡片自己按 wid 去取详情 */
@@ -73,6 +89,39 @@ onMounted(async () => {
   min-width: 0;
 }
 
+/* 顶部左侧：时钟 + 天气，垂直居中在留白区里 */
+.hero-blank {
+  min-height: 250px;
+  display: flex;
+  align-items: center;
+}
+
+/* 右侧公告栏先隐藏，结构留着，改 display 就能回来 */
+.hero-side {
+  display: none;
+}
+
+/* ---------- 官方动态 ----------
+   标题栏直接复用 .sec-head，和「最新推荐」同一个样子；
+   卡片与「最新推荐」同规格（220px / 16:9），一行排满换下一行，
+   总高到 300px 就不长了，多出来的在框里纵向滚动。 */
+.feed-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 220px);
+  align-content: start;
+  justify-content: start;
+  gap: 16px;
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px; /* 滚动条不压住卡片 */
+}
+
+/* 还没放卡片时不占位，只留标题栏 */
+.feed-body:empty {
+  display: none;
+}
+
 /* ---------- 最新推荐 ---------- */
 .sec-head {
   display: flex;
@@ -85,12 +134,12 @@ onMounted(async () => {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .sec-sub {
   font-size: 12px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .sec-more {
@@ -99,7 +148,7 @@ onMounted(async () => {
   align-items: center;
   gap: 2px;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   text-decoration: none;
 }
 
@@ -109,35 +158,21 @@ onMounted(async () => {
 }
 
 .sec-more:hover {
-  color: rgb(var(--mdui-color-primary));
+  color: var(--mi-color-primary);
 }
 
-/* 固定卡片宽度，超出就横向滚动；滚动条隐藏（卡片自己定宽，单张也不会被撑大） */
+/* 网格排列：卡片保持 220px 原尺寸，一行放不下就换行 */
 .grid {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 220px);
   gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x proximity;
-  scrollbar-width: none;        /* Firefox */
-  -ms-overflow-style: none;     /* 旧 Edge / IE */
-  padding-bottom: 4px;          /* 给滚动留点呼吸，避免底部被裁 */
-}
-
-.grid::-webkit-scrollbar {
-  display: none;                /* Chrome / Edge / Safari */
-}
-
-.grid > * {
-  flex: 0 0 220px;              /* 不伸缩、不换行，永远 220px */
-  max-width: 220px;
-  scroll-snap-align: start;
 }
 
 .hint {
   margin: 18px 0 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* 窄屏：公告栏落到 banner 下面 */

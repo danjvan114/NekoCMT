@@ -223,7 +223,7 @@ onBeforeUnmount(() => {
   flex: none;
   font-size: 20px;
   font-weight: 700;
-  color: rgb(var(--mdui-color-on-surface));
+  color: var(--mi-color-on-surface);
 }
 
 .search-wrap {
@@ -252,12 +252,12 @@ onBeforeUnmount(() => {
   gap: 12px;
   padding: 6px 10px 6px 14px;
   border-radius: 10px;
-  background: rgb(var(--mdui-color-surface-container));
+  background: var(--mi-color-surface-container);
 }
 
 .hint {
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -275,14 +275,14 @@ onBeforeUnmount(() => {
 .sort {
   --shape-corner: 9px;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 列表 ---------- */
 .works-head {
   margin-bottom: 12px;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .grid {
@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
   padding: 40px 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 /* ---------- 无限滚动 ---------- */
@@ -308,7 +308,7 @@ onBeforeUnmount(() => {
   margin: 18px 0 0;
   text-align: center;
   font-size: 13px;
-  color: rgb(var(--mdui-color-on-surface-variant));
+  color: var(--mi-color-on-surface-variant);
 }
 
 .tail.is-end {

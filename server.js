@@ -4,6 +4,7 @@ import path from 'path'
 import { fileURLToPath } from 'url'
 import { handle, isApi } from './api/index.js'
 import { createAdminServer } from './admin.js'
+import { startOpenServer } from './openserver/index.js'
 import { cfg } from './api/sso.js'
 import { cdnOf } from './api/util.js'
 // 落盘目录统一从 db.js 拿：那边认 KEHUB_DATA，这里别再自己拼一遍，
@@ -192,3 +193,7 @@ server.listen(PORT, () => {
 createAdminServer().listen(ADMIN_PORT, () => {
   console.log(`Admin panel at http://localhost:${ADMIN_PORT}`)
 })
+
+/* 开放平台：和主站同进程、同一个数据库，只是多监听一个口 */
+const OPEN_PORT = Number(process.env.OPEN_PORT) || cfg.openPort || 8900
+startOpenServer(OPEN_PORT)
