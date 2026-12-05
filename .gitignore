@@ -4,3 +4,4 @@ release/*
 dist/*
 data/*
 vue/src/0UI/*
+logs/server.err.log
